@@ -29,9 +29,25 @@ jobs:
           Get-Content t1/log.txt -ErrorAction SilentlyContinue; Get-Content t1/result.json -ErrorAction SilentlyContinue
           Get-ChildItem t1 | Format-Table Name, Length
           if (-not (Test-Path t1/result.json)) { exit 1 }
+      - name: 像用户一样打开，截桌面
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem out/ASCII-Image-Generator/*.exe | Where-Object Name -like 'ASCII*')[0].FullName
+          $p = Start-Process $exe -ArgumentList "$pwd/a.png" -PassThru; Start-Sleep 35; $p.Refresh()
+          if ($p.HasExited) { throw '程序自己退出了' }; "窗口：$($p.MainWindowTitle)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object Drawing.Bitmap $b.Width, $b.Height
+          [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save("$pwd/t1/desktop.png"); $p.Kill()
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: test-result, path: t1 }
+      - name: 测试结果存到 windows-test 分支
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $url = "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; Set-Location t1
+          git init -q -b windows-test; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -A; git commit -q -m "Windows 测试结果 ${{ github.sha }}"; git push -q -f $url windows-test
       - name: 打包
         run: Compress-Archive out/ASCII-Image-Generator ASCII-Image-Generator-Windows-x64.zip
         shell: pwsh
