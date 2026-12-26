@@ -29,6 +29,7 @@ sealed class Shell : Form {
 
   public Shell(string[] a) {
     args = a; Text = "ASCII图片生成"; ClientSize = new(1320, 860); MinimumSize = new(840, 600); StartPosition = FormStartPosition.CenterScreen;
+    var s = Screen.FromPoint(Cursor.Position).WorkingArea; Size = new(Math.Min(Width, s.Width), Math.Min(Height, s.Height));   // 小屏幕上别伸到任务栏底下
     try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!); } catch { }
     sam = new(Path.Combine(dir, "models")); cut = new(Path.Combine(dir, "models")); Controls.Add(web); Load += async (_, _) => await Start();
   }
