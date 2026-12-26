@@ -1,0 +1,6 @@
+.test/
+sam/
+.DS_Store
+windows/models/
+windows/bin/
+windows/obj/

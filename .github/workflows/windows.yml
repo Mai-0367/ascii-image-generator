@@ -1,0 +1,45 @@
+name: Windows 版
+on:
+  push: { branches: [main], tags: ['v*'] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/cache@v4
+        with: { path: windows/models, key: "models-${{ hashFiles('windows/models.ps1') }}" }
+      - name: 下载模型
+        run: ./windows/models.ps1
+        shell: pwsh
+      - name: 编译
+        run: dotnet publish windows/zihui.csproj -c Release -o out/ASCII-Image-Generator
+      - name: 在真 Windows 上测试
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force t1 | Out-Null
+          Invoke-WebRequest https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/astronaut.png -OutFile a.png  # NASA 公有领域照片
+          $exe = (Get-ChildItem out/ASCII-Image-Generator/*.exe | Where-Object Name -like 'ASCII*')[0].FullName
+          $p = Start-Process $exe -ArgumentList '--selftest', "$pwd/a.png", "$pwd/t1", "$pwd/windows/test.js" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); 'timeout' | Add-Content t1/log.txt }
+          Get-Content t1/log.txt -ErrorAction SilentlyContinue; Get-Content t1/result.json -ErrorAction SilentlyContinue
+          Get-ChildItem t1 | Format-Table Name, Length
+          if (-not (Test-Path t1/result.json)) { exit 1 }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: test-result, path: t1 }
+      - name: 打包
+        run: Compress-Archive out/ASCII-Image-Generator ASCII-Image-Generator-Windows-x64.zip
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        with: { name: windows-app, path: out/ASCII-Image-Generator, retention-days: 7 }
+      - name: 发布
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create $env:GITHUB_REF_NAME ASCII-Image-Generator-Windows-x64.zip --title "ASCII图片生成 $env:GITHUB_REF_NAME" --notes "Windows 10/11 64 位：下载 zip，全部解压后双击 ASCII图片生成.exe。"
