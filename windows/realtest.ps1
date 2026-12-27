@@ -1,5 +1,5 @@
 # 像真人一样用一遍：安装 → 桌面图标打开 → 选图 → 点一块换画法 → 滚轮放大 → 另存为 → 关掉再开 → 卸载。每步截图到 t1
-$ErrorActionPreference = 'Stop'; $o = "$pwd/t1"
+$ErrorActionPreference = 'Stop'; $o = "$pwd\t1"
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
 using System; using System.Runtime.InteropServices;
