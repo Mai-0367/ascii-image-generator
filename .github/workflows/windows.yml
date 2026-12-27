@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force t1 | Out-Null
-          Invoke-WebRequest https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/astronaut.png -OutFile a.png  # NASA 公有领域照片
+          Invoke-WebRequest https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/astronaut.png -OutFile a.png -MaximumRetryCount 5 -RetryIntervalSec 5  # NASA 公有领域照片
           $exe = (Get-ChildItem out/ASCII-Image-Generator/*.exe | Where-Object Name -like 'ASCII*')[0].FullName
           $p = Start-Process $exe -ArgumentList '--selftest', "$pwd/a.png", "$pwd/t1", "$pwd/windows/test.js" -PassThru
           if (-not $p.WaitForExit(240000)) { $p.Kill(); 'timeout' | Add-Content t1/log.txt }
@@ -33,9 +33,9 @@ jobs:
         shell: pwsh
         run: |
           $isl = 'windows/ChineseSimplified.isl'
-          Invoke-WebRequest https://raw.githubusercontent.com/jrsoftware/issrc/is-6_4_3/Files/Languages/Unofficial/ChineseSimplified.isl -OutFile $isl
+          Invoke-WebRequest https://raw.githubusercontent.com/jrsoftware/issrc/is-6_4_3/Files/Languages/Unofficial/ChineseSimplified.isl -OutFile $isl -MaximumRetryCount 5 -RetryIntervalSec 5
           if ((Get-FileHash $isl).Hash -ne 'dceca9fea16ea057a64012ac8744a1eca7dc6ce3187d0c8991accbb539f2d4a0') { throw '语言文件指纹不对' }
-          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile windows/webview2.exe
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile windows/webview2.exe -MaximumRetryCount 5 -RetryIntervalSec 5
           $s = Get-AuthenticodeSignature windows/webview2.exe; if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notlike '*O=Microsoft Corporation*') { throw 'WebView2 签名不对' }
           $v = ([xml](Get-Content windows/zihui.csproj)).Project.PropertyGroup.Version
           & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" /Q "/DMyVer=$v" windows/setup.iss 2>&1 | Tee-Object t1/setup.txt; if ($LASTEXITCODE) { exit 1 }

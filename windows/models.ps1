@@ -11,7 +11,7 @@ $files = [ordered]@{
 }
 foreach ($f in $files.Keys) {
   $p = Join-Path $d $f; $url, $sum = $files[$f]
-  if (-not (Test-Path $p) -or (Get-FileHash $p).Hash -ne $sum) { Invoke-WebRequest $url -OutFile $p }
+  if (-not (Test-Path $p) -or (Get-FileHash $p).Hash -ne $sum) { Invoke-WebRequest $url -OutFile $p -MaximumRetryCount 5 -RetryIntervalSec 5 }
   if ((Get-FileHash $p).Hash -ne $sum) { throw "$f 指纹不对" }
   "$f ok"
 }
