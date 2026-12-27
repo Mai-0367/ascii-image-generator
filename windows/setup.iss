@@ -3,7 +3,7 @@
 [Setup]
 AppId={{7B0E5C52-3B0B-4C59-9A2E-1D6A0C3F8E21}
 AppName={#Name}
-AppVersion={#Ver}
+AppVersion={#MyVer}
 AppPublisher=Mai-0367
 DefaultDirName={localappdata}\Programs\ASCII-Image-Generator
 PrivilegesRequired=lowest
