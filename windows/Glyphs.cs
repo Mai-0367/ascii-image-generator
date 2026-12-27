@@ -16,7 +16,16 @@ static class Glyphs {
   static readonly Dictionary<string, Typeface?> cache = [];
   static readonly HashSet<string> installed = Fonts.SystemFontFamilies.SelectMany(f => f.FamilyNames.Values.Append(f.Source)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+  // 用户自己下载的字体：每个放一个单独的临时文件夹，避免互相认错
+  static readonly string own = Path.Combine(Path.GetTempPath(), "zihui-fonts-" + Environment.ProcessId);
+  public static void Add(string id, byte[] data) {
+    if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^ZihuiF[0-9a-f]+$")) throw new ArgumentException("字体编号不对");
+    var d = Path.Combine(own, id); Directory.CreateDirectory(d); var f = Path.Combine(d, data[0] == 'O' ? "font.otf" : "font.ttf"); if (!File.Exists(f)) File.WriteAllBytes(f, data);
+    cache[id] = Fonts.GetTypefaces(new Uri(d + Path.DirectorySeparatorChar)).FirstOrDefault(t => t.TryGetGlyphTypeface(out var g) && g.StyleSimulations == StyleSimulations.None) ?? throw new Exception("字体打不开");
+  }
+
   static Typeface? Pick(string family, int weight, string dir) {
+    if (family.StartsWith("ZihuiF")) return cache.GetValueOrDefault(family);
     var key = family + "|" + weight; if (cache.TryGetValue(key, out var t)) return t;
     if (family is "Zihui" or "ZihuiSym") { var g = new GlyphTypeface(new Uri(Path.Combine(dir, family + ".ttf"))); t = new Typeface(new FontFamily(new Uri(dir + Path.DirectorySeparatorChar), "./" + family + ".ttf#" + g.FamilyNames.Values.First()), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal); }
     else {

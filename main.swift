@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 func bundledFont(_ n: String) -> NSFont? { Bundle.main.url(forResource: n, withExtension: "ttf")
   .flatMap { (CTFontManagerCreateFontDescriptorsFromURL($0 as CFURL) as? [CTFontDescriptor])?.first }
   .map { CTFontCreateWithFontDescriptor($0, 1000, nil) as NSFont } }
-let bundled = ["Zihui": bundledFont("Zihui"), "ZihuiSym": bundledFont("ZihuiSym")]
+var bundled = ["Zihui": bundledFont("Zihui"), "ZihuiSym": bundledFont("ZihuiSym")]
 var fontCache: [String: NSFont?] = [:]
 func pickFont(_ family: String, _ weight: Int) -> NSFont? {
   if let b = bundled[family] { return b }
@@ -25,12 +25,12 @@ func pickFont(_ family: String, _ weight: Int) -> NSFont? {
 }
 // 每个字的真实轮廓：1000 单位/em，y 向下
 func outline(_ s: String, families: [String], weight: Int) -> [String: Any] {
-  var font = NSFont.systemFont(ofSize: 1000)
+  var font = NSFont.systemFont(ofSize: 1000), own = false
   for f in families {
     guard let x = pickFont(f, weight) else { continue }
     font = x
     let u = Array(s.utf16); var g = [CGGlyph](repeating: 0, count: u.count)
-    if CTFontGetGlyphsForCharacters(x, u, &g, u.count) || g.first != 0 { break }
+    if CTFontGetGlyphsForCharacters(x, u, &g, u.count) || g.first != 0 { own = f.hasPrefix("Zihui"); break }
   }
   let line = CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: [.font: font]))
   let path = CGMutablePath()
@@ -43,7 +43,7 @@ func outline(_ s: String, families: [String], weight: Int) -> [String: Any] {
   if path.isEmpty { return [:] }
   // 没有粗体的字体：像浏览器一样加粗，保证导出和预览一致
   var shape: CGPath = path
-  if weight > 600, !(font.familyName ?? "").hasPrefix("Zihui"), let r = (CTLineGetGlyphRuns(line) as! [CTRun]).first {
+  if weight > 600, !own, let r = (CTLineGetGlyphRuns(line) as! [CTRun]).first {
     let f = (CTRunGetAttributes(r) as NSDictionary)[kCTFontAttributeName as String] as! CTFont
     let tr = CTFontCopyTraits(f) as NSDictionary, w = (tr[kCTFontWeightTrait as String] as? NSNumber)?.doubleValue ?? 0
     if w < 0.2 { shape = path.union(path.copy(strokingWithWidth: 36, lineCap: .round, lineJoin: .round, miterLimit: 2), using: .winding) }
@@ -147,7 +147,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRepl
     _ = try? await web.callAsyncJavaScript("await zihui.load(d,n)", arguments: ["d": d.base64EncodedString(), "n": u.lastPathComponent], in: nil, contentWorld: .page)
   }
   func webView(_ w: WKWebView, runOpenPanelWith p: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo) async -> [URL]? {
-    let o = NSOpenPanel(); o.allowedContentTypes = [.svg, .image]
+    let o = NSOpenPanel(); o.allowedContentTypes = [.svg, .image, .font, .text]
     return await o.beginSheetModal(for: win) == .OK ? o.urls : nil
   }
   func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) async -> (Any?, String?) {
@@ -155,6 +155,10 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandlerWithRepl
     if op == "glyphs", let ch = b["chars"] as? [String], let fa = b["families"] as? [String] {
       let w = b["weight"] as? Int ?? 400
       return (ch.map { outline($0, families: fa, weight: w) }, nil)
+    }
+    if op == "font", let id = b["id"] as? String, id.hasPrefix("ZihuiF"), let s = b["data"] as? String, let d = Data(base64Encoded: s) {   // 用户自己下载的字体
+      guard let x = CTFontManagerCreateFontDescriptorFromData(d as CFData) else { return (nil, "字体打不开") }
+      bundled[id] = CTFontCreateWithFontDescriptor(x, 1000, nil) as NSFont; return ("ok", nil)
     }
     do {
       if op == "sam_warm" { try await sam.warm(); return ("ok", nil) }

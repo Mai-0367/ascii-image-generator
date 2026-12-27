@@ -84,6 +84,7 @@ sealed class Shell : Form {
       case "glyphs": {
         var ch = m.GetProperty("chars").EnumerateArray().Select(x => x.GetString()!).ToArray(); var fa = m.GetProperty("families").EnumerateArray().Select(x => x.GetString()!).ToArray(); var w = m.GetProperty("weight").GetInt32();
         return ch.Select(c => Glyphs.Outline(c, fa, w, Path.Combine(dir, "page"))).ToArray(); }
+      case "font": { var d = Convert.FromBase64String(Str("data")); Glyphs.Add(Str("id"), d); return "ok"; }
       case "sam_warm": await Task.Run(sam.Warm); _ = Task.Run(cut.Warm); return "ok";
       case "sam_set": { var d = Convert.FromBase64String(Str("data")); await Task.Run(() => sam.Look(d)); return "ok"; }
       case "sam_ask": { var p = m.GetProperty("pts").EnumerateArray().Select(a => a.EnumerateArray().Select(v => v.GetDouble()).ToArray()).ToArray(); return await Task.Run(() => sam.Ask(p)); }

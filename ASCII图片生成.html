@@ -34,18 +34,6 @@ section{padding:16px 0;border-bottom:1px solid var(--line)}
 section:last-child{border:0}
 .hd{display:flex;align-items:center;gap:6px;margin-bottom:10px}.hd h2{margin-right:auto}
 .hd button{font-size:13px;min-height:30px;padding:3px 10px}
-#bar{display:flex;height:44px;border-radius:8px;overflow:hidden;background:var(--soft);margin-bottom:10px}
-#bar i{font-style:normal;color:#fff;display:grid;place-items:center;overflow:hidden;font-size:22px;font-weight:700;line-height:1}
-.lib{display:grid;grid-template-columns:34px minmax(0,1fr) 62px 30px 30px;gap:2px 8px;align-items:center;padding:5px 0}
-.lib .g{width:34px;height:34px;border-radius:7px;color:#fff;display:grid;place-items:center;font-size:20px;line-height:1;grid-row:span 2;overflow:hidden}
-.lib .n{font-size:14px;display:flex;justify-content:space-between}
-.lib .n small{color:var(--dim)}
-.lib input[type=number]{width:62px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right;grid-row:span 2}
-input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.lib .ic{padding:0;width:30px;height:30px;min-height:0;background:none;grid-row:span 2;color:var(--dim);display:grid;place-items:center}
-.lib .ic:hover{background:var(--soft);color:var(--ink)}
-.lib .ic[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.lib .t{grid-column:1/-1;display:grid;gap:4px;padding:4px 0 6px}
 textarea{width:100%;min-height:58px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{font-size:13px;min-height:32px;padding:4px 10px}
@@ -65,7 +53,7 @@ input[type=range]{width:100%;accent-color:var(--hot);margin:0;height:24px}
 label.ck{display:flex;gap:8px;align-items:center;min-height:34px}
 .ck input{width:17px;height:17px;accent-color:var(--hot)}
 footer{padding:12px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 92px;gap:8px}
-select{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px}
+.ztr{display:flex;gap:10px;align-items:center;margin:6px 0}.ztr small{color:var(--dim)}#zt{min-height:84px}#fonts span{display:flex;max-width:100%}#fonts button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fonts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#fonts span button:first-child{border-radius:8px 0 0 8px}#fonts span button:last-child{border-radius:0 8px 8px 0;flex:none}select{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px}
 @media(max-width:760px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:46% minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #bub{position:absolute;left:14px;right:14px;bottom:64px;margin:auto;width:fit-content;max-width:calc(100% - 28px);box-sizing:border-box;background:var(--bg);border-radius:12px;box-shadow:0 2px 14px #0005;padding:7px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#bub b{margin:0 8px 0 4px}#bub .main{background:var(--hot);color:#fff}
@@ -79,17 +67,16 @@ header button{white-space:nowrap;padding-left:10px;padding-right:10px}header h1{
 </style></head><body>
 <div id="stage"><canvas id="cv" aria-label="字符画预览"></canvas>
 <div id="hud"><button id="fit">适合窗口</button><button id="zo" aria-label="缩小">−</button><button id="zi" aria-label="放大">＋</button><button id="cmp">按住看原图</button><button id="ln">分区线</button><button id="txt">复制文字</button><span id="stat"></span></div>
-<div id="bub"></div><div id="drop">松手打开这张图</div><div id="toast" role="status"></div></div>
+<div id="bub"></div><div id="drop">松手就能用：图片、字体、文字文件</div><div id="toast" role="status"></div></div>
 <aside><header><h1>ASCII图片生成</h1><button id="undo" title="⌘Z">撤销</button><button id="redo" title="⇧⌘Z">重做</button><button id="open" class="main">打开图片</button><input id="file" type="file" accept=".svg,image/*" hidden></header>
 <div id="scroll">
 <div id="scope"><span>正在改</span><b id="who"></b><button id="whole">回到整张图</button></div>
 <section><div id="c0"></div><div id="c1"></div></section>
+<details id="secL"><summary>放什么字</summary><div id="ztb"><textarea id="zt" aria-label="放什么字" placeholder="想放什么字就打什么字：名字、歌词、一句话……"></textarea><div class="ztr"><button id="ztf">上传文字文件</button><small id="ztn"></small></div><label class="ck"><input type="checkbox" id="od">按原文顺序排</label></div>
+<p class="cap">字体</p><div class="chips" id="fonts"></div><p class="cap">网上下载喜欢的字体文件（ttf 或 otf），点「加字体」或直接拖进来。</p>
+<input id="tf" type="file" accept=".txt,.md,text/plain" hidden><input id="ff" type="file" accept=".ttf,.otf" multiple hidden></details>
 <section><div class="hd"><h2>颜色</h2></div><div id="sw"></div><div id="c2"></div><label class="ck"><input type="checkbox" id="cut">自动去掉背景</label></section>
 <section><div class="hd"><h2>我的样式</h2></div><div class="chips" id="mine"></div></section>
-<details id="secL"><summary>用哪些字</summary><div class="hd"><button id="even">平均</button><button id="rnd">随机配比</button></div>
-<div id="bar" aria-hidden="true"></div><div id="libs"></div>
-<p class="cap">添加字库</p><div class="chips" id="add"></div>
-<p class="cap">现成搭配</p><div class="chips" id="pre"></div></details>
 <details id="secC"><summary>细调</summary><div id="c3"></div><div class="hd"><button id="seed">换一批字</button></div></details>
 <details id="secR"><summary>分块</summary><div class="r"><span>切多细</span><div class="seg" role="group" aria-label="切多细" id="fine"><button data-f="1">粗</button><button data-f="2">中</button><button data-f="3">细</button></div></div><button id="auto">重新自动分块</button>
 <p class="cap">自己圈一块</p><div class="tools"><button data-t="smart">智能点选</button><button data-t="brush">涂选</button><button data-t="lasso">贴边套索</button><button data-t="wand">魔棒</button><button data-t="rect">矩形</button></div>
@@ -107,70 +94,58 @@ const ZS='AAEAAAAKAIAAAwAgT1MvMq0zQT0AAAEoAAAAYGNtYXC4c8ELAAABqAAAAIxnbHlmOdO0nA
 const ready=Promise.all([['Zihui',ZF],['ZihuiSym',ZS]].map(([n,b])=>new FontFace(n,`url(data:font/ttf;base64,${b})`,{weight:'100 900'}).load().then(f=>document.fonts.add(f))));
 const isWin=/Windows/.test(navigator.userAgent),native=window.webkit?.messageHandlers?.zihui;               // Mac App 里才有
 const R=(...p)=>{let s=[];for(let i=0;i<p.length;i+=2)for(let c=p[i];c<=p[i+1];c++)s.push(String.fromCodePoint(c));return s};
-const hanzi=()=>{const d=new TextDecoder('gb18030'),o=[];for(let a=0xB0;a<=0xD7;a++)for(let b=0xA1;b<=0xFE;b++){const c=d.decode(new Uint8Array([a,b]));if(c.length==1&&c>='一'&&c<='龥')o.push(c)}return o};
-const SA='"Helvetica Neue",Arial,sans-serif', SE='"Times New Roman",Times,serif';
 // id:[名称, 样字, 字符, 黑体, 宋体]
-const MONO='"Courier New",Courier,"Liberation Mono",monospace', LATIN=['lt','ln','dos','en','ru','el','nu','sy'];
+const MONO='"Courier New",Courier,"Liberation Mono",monospace';
 const ZH='Zihui,"Courier New",monospace';
 const LIB={
 lc:['数码管数字','8',()=>[...'0123456789'],ZH],
 lt:['打字机字母','d',()=>R(33,126),MONO],
 ln:['点线笔画','/',()=>[...'/\\|_-¯\'`´,.:;!()<>{}[]^vVYLTJ7r+=~"┌┐└┘─│'],MONO],
 dos:['老式终端符号','╬',()=>[...'░▒▓█▄▌▐▀│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌⌠⌡∩≡±≥≤÷≈°∙·√ⁿ²■⌐¬½¼¡«»ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥ƒáíóúñÑªº¿αßΓπΣσµτΦΘΩδφε!"#$%&\'()*+,-./0123456789:;<=>?@[\\]^_`{|}~'].concat(R(65,90,97,122)),MONO],
-zh:['中文','字',hanzi,'"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif','"Songti SC",SimSun,"Noto Serif CJK SC",serif'],
-en:['英文','A',()=>R(65,90,97,122),SA,SE],
-ru:['俄语','Ж',()=>R(0x410,0x44F,0x401,0x401,0x451,0x451),SA,SE],
-ar:['阿拉伯语','ع',()=>R(0x621,0x63A,0x641,0x64A).concat([...'پچژگڤڭ']),'"Geeza Pro","Segoe UI",Tahoma,sans-serif','"Al Nile","Traditional Arabic","Geeza Pro",serif'],
-ja:['日语假名','あ',()=>R(0x3042,0x3093,0x30A2,0x30F3).filter(c=>!'っゃゅょゎッャュョヮぃぅぇぉィゥェォ'.includes(c)),'"Hiragino Sans","Yu Gothic",Meiryo,sans-serif','"Hiragino Mincho ProN","Yu Mincho",serif'],
-ko:['韩语','한',()=>R(0xAC00,0xD7A3).filter((_,i)=>i%13==0),'"Apple SD Gothic Neo","Malgun Gothic",sans-serif','"AppleMyungjo",Batang,serif'],
-el:['希腊语','Ω',()=>R(0x391,0x3A1,0x3A3,0x3A9,0x3B1,0x3C9),SA,SE],
-he:['希伯来语','ש',()=>R(0x5D0,0x5EA),'"Arial Hebrew","Segoe UI",Arial,sans-serif','"Times New Roman",serif'],
-th:['泰语','ฮ',()=>R(0xE01,0xE2E),'Thonburi,"Leelawadee UI",Tahoma,sans-serif'],
-hi:['印地语','अ',()=>R(0x905,0x90C,0x90F,0x910,0x913,0x928,0x92A,0x930,0x932,0x932,0x935,0x939),'"Kohinoor Devanagari","Nirmala UI",Mangal,sans-serif'],
-bo:['藏文','ཀ',()=>R(0xF40,0xF47,0xF49,0xF69),'Kailasa,"Microsoft Himalaya",serif'],
-mn:['传统蒙古文','ᠮ',()=>R(0x1820,0x1842),'"Noto Sans Mongolian","Mongolian Baiti",sans-serif'],
-yi:['彝文','ꆈ',()=>R(0xA000,0xA48C),'"Noto Sans Yi","Microsoft Yi Baiti",sans-serif'],
-ka:['格鲁吉亚语','ჟ',()=>R(0x10D0,0x10F0),SA],
-hy:['亚美尼亚语','Ֆ',()=>R(0x531,0x556,0x561,0x586),'Mshtakan,"Segoe UI",Sylfaen,sans-serif'],
-am:['阿姆哈拉语','አ',()=>R(0x1200,0x1357),'Kefa,"Kefa III","Nyala","Ebrima",sans-serif'],
-ta:['泰米尔语','ழ',()=>[...'அஆஇஈஉஊஎஏஐஒஓகஙசஜஞடணதநனபமயரறலளழவஷஸஹ'],'"Tamil Sangam MN","Nirmala UI",Latha,sans-serif'],
-my:['缅甸语','မ',()=>R(0x1000,0x1021),'"Myanmar Sangam MN","Myanmar Text",sans-serif'],
-km:['高棉语','ខ',()=>R(0x1780,0x17A2),'"Khmer Sangam MN","Leelawadee UI",sans-serif'],
-rn:['卢恩符文','ᚱ',()=>R(0x16A0,0x16EA),'"Apple Symbols","Segoe UI Historic","Segoe UI Symbol",sans-serif'],
-eg:['古埃及圣书体','𓂀',()=>R(0x13000,0x1342E),'"Noto Sans Egyptian Hieroglyphs","Segoe UI Historic",sans-serif'],
-cu:['楔形文字','𒀭',()=>R(0x12000,0x1236E),'"Noto Sans Cuneiform","Segoe UI Historic",sans-serif'],
-nu:['数字','8',()=>[...'0123456789'],SA,SE],
-sy:['标点符号','&',()=>[..."$@%&#*+=-~<>?!/|(){}[];:,.^'\"§¶†‡€£¥©®"],SA,SE],
-ma:['数学符号','∑',()=>[...'∀∂∃∅∆∇∈∉∋∏∑−√∝∞∠∧∨∩∪∫∮∴∵≈≠≡≤≥⊂⊃⊆⊇⊕⊗⊥±×÷'],'"STIX Two Math","Cambria Math","Apple Symbols",serif'],
 br:['盲文点','⠿',()=>R(0x2801,0x28FF),ZH],
-bl:['几何块','◆',()=>[...'■□▢▣▤▥▦▧▨▩▪▲△▶▼◀◆◇◈◉○◎●◐◑◒◓◢◣◤◥★☆'],'ZihuiSym,"Apple Symbols","Segoe UI Symbol",sans-serif']};
+me:['放进去的字','字',()=>[...new Set(meText())]]};
 const PAL=['#d8340c','#1558d6','#0b7d62','#8a2bb8','#b56a00','#c2185b','#3b4a9c','#00798c','#6b7a00','#7a4a32'];
-const PRE={'老式终端':{dos:100},'终端混血':{dos:60,zh:15,ru:10,ar:15},'中英各半':{zh:50,en:50},'中俄阿':{zh:40,ru:30,ar:30},'巴别塔':{zh:20,en:10,ru:10,ar:10,ja:10,ko:10,hi:10,th:10,he:5,el:5},'失落文明':{eg:45,cu:35,rn:20},'黑客帝国':{ja:70,nu:20,en:10},'边疆':{bo:30,mn:20,yi:30,zh:20},'经典 ASCII':{en:60,nu:15,sy:25}};
 const STY={
 dots:{libs:[{id:'br',pct:100}],mode:'mono',under:0,weight:400,cols:100,contrast:100,rot:0,white:45,line:60,dark:55,mess:0},
 lines:{libs:[{id:'ln',pct:100}],mode:'mono',under:0,weight:700,cols:90,contrast:100,rot:0,white:22,line:60,dark:60,mess:10},
-ascii:{libs:[{id:'dos',pct:85},{id:'zh',pct:5},{id:'ru',pct:5},{id:'ar',pct:5}],mode:'mono',under:0,weight:400,cols:100,contrast:100,rot:0,white:30,line:60,dark:45,mess:40},
+ascii:{libs:[{id:'dos',pct:100}],mode:'mono',under:0,weight:400,cols:100,contrast:100,rot:0,white:30,line:60,dark:45,mess:40},
 digits:{libs:[{id:'lc',pct:100}],mode:'mono',under:0,weight:400,cols:40,contrast:100,rot:0,white:12,line:60,dark:100,mess:75,words:''},
 letters:{libs:[{id:'lt',pct:100}],mode:'mono',under:0,weight:700,cols:48,contrast:100,rot:0,white:40,line:60,dark:100,mess:0,words:'YES I DO LOVE YOU MY PRECIOUS',ink:'#ffffff',bg:'#000000'},
-tile:{libs:[{id:'zh',pct:50},{id:'ar',pct:50}],mode:'mono',under:0,weight:700,cols:50,contrast:100,rot:0,white:0,follow:60,size:80,tile:'●',ang:0,stag:true},
+tile:{libs:[{id:'me',pct:100}],mode:'mono',under:0,weight:700,cols:50,contrast:100,rot:0,white:0,follow:60,size:80,tile:'●',ang:0,stag:true},
 dither:{libs:[{id:'br',pct:100}],mode:'mono',under:0,weight:400,cols:130,contrast:110,rot:0,white:40,line:60,dith:'bayer'},
 flow:{libs:[{id:'br',pct:100}],mode:'mono',under:0,weight:400,cols:230,contrast:100,rot:0,white:42,line:70,soft:3,dir:'v',ink:'#ffffff',bg:'#000000'},
 solid:{libs:[{id:'br',pct:100}],mode:'mono',under:0,weight:400,cols:100,contrast:100,rot:0},
 none:{libs:[{id:'br',pct:100}],mode:'mono',under:0,weight:400,cols:100,contrast:100,rot:0},
-fill:{libs:[{id:'zh',pct:40},{id:'en',pct:20},{id:'ru',pct:20},{id:'ar',pct:20}],mode:'color',under:15,weight:700,cols:110,contrast:100,follow:40,rot:0}};
+fill:{libs:[{id:'me',pct:100}],mode:'color',under:15,weight:700,cols:110,contrast:100,follow:40,rot:0}};
 for(const k in STY)STY[k]={ink:'#141414',bg:'#ffffff',words:'',...STY[k]};
 const SQ=new Set(['dither','flow','solid','none']);
-const DEF={art:'dots',vis:true,levels:2,cust:{},mem:{},size:100,follow:40,invert:false,serif:false,tile:'●',ang:0,stag:true,dith:'bayer',soft:12,dir:'v',seed:1,cut:true,pn:0,ptone:false,regions:[],...STY.dots};
-const GLOB=new Set(['bg','cut','pn','ptone','cust','seed','regions']);
+const DEF={art:'dots',vis:true,levels:2,mem:{},size:100,follow:40,invert:false,zt:'',od:true,font:'song',tile:'●',ang:0,stag:true,dith:'bayer',soft:12,dir:'v',seed:1,cut:true,pn:0,ptone:false,regions:[],...STY.dots};
+const GLOB=new Set(['bg','cut','pn','ptone','seed','regions']);
 const sync=[];const copy=o=>JSON.parse(JSON.stringify(o));
 let D=copy(DEF),cur=-1,tapBg=false;
-const S=new Proxy({},{get:(_,k)=>cur<0||GLOB.has(k)?D[k]:D.regions[cur].cfg[k],set:(_,k,v)=>{if(cur<0||k=='regions'||k=='cust'||k=='cut'||k=='seed'||k=='pn'||k=='ptone')D[k]=v;else if(k!='bg'||tapBg)D[k=='bg'?'bg':'_']=v,k!='bg'&&(D.regions[cur].cfg[k]=v,delete D._);return true}});
+const S=new Proxy({},{get:(_,k)=>cur<0||GLOB.has(k)?D[k]:D.regions[cur].cfg[k],set:(_,k,v)=>{if(cur<0||k=='regions'||k=='cut'||k=='seed'||k=='pn'||k=='ptone')D[k]=v;else if(k!='bg'||tapBg)D[k=='bg'?'bg':'_']=v,k!='bg'&&(D.regions[cur].cfg[k]=v,delete D._);return true}});
 const within=(i,f)=>{const o=cur;cur=i;try{return f()}finally{cur=o}};
-try{const o=JSON.parse(localStorage.zihui||'null');if(o&&o.mem&&STY[o.art]&&Array.isArray(o.libs)&&o.libs.length)D={...copy(DEF),...o,regions:[],libs:o.libs.filter(l=>LIB[l.id]||o.cust?.[l.id])}}catch{}
-if(!S.libs.length)S.libs=copy(DEF.libs);
-const name=id=>LIB[id]?.[0]||'自己的文字', face=id=>LIB[id]?.[1]||[...(S.cust[id]?.text||'').trim()][0]||'文';
-const txt=id=>id=='~'?S.tile:S.cust[id]?.text;
-const fam=id=>S.art!='fill'&&S.art!='tile'&&LATIN.includes(id)?MONO:LIB[id]?(S.serif&&LIB[id][4]||LIB[id][3]):'ZihuiSym,'+(S.serif?'"Songti SC",SimSun,':'"PingFang SC","Microsoft YaHei",')+(S.serif?SE:SA).replace('sans-serif','"Apple Symbols","Segoe UI Symbol",sans-serif');
+const libsFor=(a,z)=>a=='ascii'&&(z||'').trim()?[{id:'me',pct:100}]:copy(STY[a].libs);
+try{const o=JSON.parse(localStorage.zihui||'null');if(o&&o.mem&&STY[o.art]){const z=o.zt??Object.values(o.cust||{}).map(c=>c.text).join('');for(const k of['cust','serif','zw'])delete o[k];for(const k in o.mem)if(o.mem[k])delete o.mem[k].libs,delete o.mem[k].serif;D={...copy(DEF),...o,zt:z,regions:[],libs:libsFor(o.art,z)}}}catch{}
+/* 放什么字、用什么字体，都由人来定：字是打进来或传进来的，字体是自己下载的文件 */
+const meText=()=>{const a=segs(S.zt||'');return a.length?a:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789']}, inOrder=id=>id=='me'&&S.od&&!!(S.zt||'').trim();
+const BASE={song:'ZihuiSym,"Times New Roman","Songti SC",SimSun,serif',hei:'ZihuiSym,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif'};
+let fonts=[];const ownFont=()=>fonts.find(f=>f.id==S.font);
+const fam=id=>id=='me'||id=='~'?(ownFont()?S.font+',':'')+(BASE[S.font]||BASE.song):LIB[id][3];
+const FD=(m,f)=>new Promise((ok,no)=>{const r=indexedDB.open('zihui',1);r.onupgradeneeded=()=>r.result.createObjectStore('fonts',{keyPath:'id'});r.onerror=()=>no(r.error);r.onsuccess=()=>{const q=f(r.result.transaction('fonts',m).objectStore('fonts'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}});
+async function useFont(f){                                          // f:{id,name,data:base64}
+  const u=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));document.fonts.add(await new FontFace(f.id,u,{weight:'100 900'}).load());
+  if(native)await native.postMessage({op:'font',id:f.id,data:f.data});fonts.push(f)}
+async function addFont(file){
+  const u=new Uint8Array(await file.arrayBuffer()),v=new DataView(u.buffer),m=u.length>12?v.getUint32(0):0;
+  if(![0x10000,0x4F54544F,0x74727565].includes(m))throw Error('这个字体用不了，请下载 ttf 或 otf 格式的');
+  for(let i=0,n=v.getUint16(4);i<n&&28+i*16<=u.length;i++)if(v.getUint32(12+i*16)==0x66766172)v.setUint32(12+i*16,0x78766172);   // 可变字体固定成默认粗细，预览和导出才一致
+  let h=2166136261;for(let i=0;i<u.length;i++)h=Math.imul(h^u[i],16777619);const id='ZihuiF'+(h>>>0).toString(16)+u.length.toString(16);
+  if(!fonts.some(f=>f.id==id)){const f={id,name:(file.name||'字体').replace(/\.[^.]+$/,''),data:await b64(new Blob([u]))};try{await useFont(f)}catch{throw Error('这个字体文件打不开，可能没下载完整')}FD('readwrite',s=>s.put(f)).catch(()=>toast('字体能用，但下次打开要重新加'))}
+  S.font=id;change();toast('字体加好了，已经用上')}
+async function addText(file){const u=await file.arrayBuffer();let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch{s=new TextDecoder('gb18030').decode(u)}
+  s=s.replace(/^\uFEFF/,'').trim();if(!s)throw Error('这个文件里没有字');const a=[...s];S.zt=a.slice(0,3000).join('');S.libs=libsFor(S.art,S.zt);change();toast(a.length>3000?'字太多了，用了前 3000 个':`放进去了 ${segs(s).length} 个字`)}
+const txt=id=>id=='~'?S.tile:null;
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let tt;const toast=(m,ms=2600)=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),ms)};
 
@@ -196,13 +171,13 @@ function measure(chars,family,weight){
   return out;
 }
 function glyphs(id){
-  const cu=txt(id)!=null&&{text:txt(id)},key=[id,S.art=='fill'||S.art=='tile',S.serif,S.weight,cu?.text].join('|');
+  const cu=txt(id)!=null&&{text:txt(id)},key=[id,S.font,S.weight,id=='me'?S.zt:'',cu?.text].join('|');
   let g=gcache.get(key);
   if(!g){
-    const chars=cu?segs(cu.text):LIB[id][2](), uniq=[...new Set(chars)];
+    const chars=cu?segs(cu.text):id=='me'?meText():LIB[id][2](), uniq=[...new Set(chars)];
     const list=measure(uniq,fam(id),S.weight).sort((a,b)=>a.d-b.d), by=new Map(list.map(o=>[o.c,o]));
     list.forEach(o=>o.id=id);
-    g={list,seq:cu?chars.map(c=>by.get(c)).filter(Boolean):[]};
+    g={list,seq:cu||id=='me'?chars.map(c=>by.get(c)).filter(Boolean):[]};
     if(gcache.size>80)gcache.clear();gcache.set(key,g);
   }
   return g;
@@ -439,11 +414,11 @@ function visible(u){
   if(vc.size>50000)vc.clear();vc.set(key,v);return v;
 }
 /* ---------- 字符画：等宽网格，按形状配字 ---------- */
-const CW=10,CH=19,GX=6,GY=12,WIDE=new Set(['zh','ja','ko','yi','eg','cu','ta','am','my','km']);
+const CW=10,CH=19,GX=6,GY=12;
 const tiles=new Map();
-const isWide=id=>WIDE.has(id)||!!S.cust[id]&&segs(S.cust[id].text).some(c=>/[\u2E80-\u9FFF\uAC00-\uD7AF\u3040-\u30FF]/.test(c));
+const isWide=id=>id=='me'&&meText().some(c=>/[\u2E80-\u9FFF\uAC00-\uD7AF\u3040-\u30FF]/.test(c));
 function tileset(id){                                              // 每个字在格子里的样子：6×12 小图
-  const G=glyphs(id),key=[id,S.serif,S.weight,S.cust[id]?.text].join('|');let T=tiles.get(key);if(T)return T;
+  const G=glyphs(id),key=[id,S.font,S.weight,id=='me'?S.zt:''].join('|');let T=tiles.get(key);if(T)return T;
   const w=isWide(id)?2:1,cw=CW*w,q=(a,f)=>a[Math.min(a.length-1,a.length*f|0)],L=G.list,f=fam(id);
   let z=CW/.6,base=.833*z;
   if(L.length&&f!=MONO){                                            // 非等宽字体：整个字库统一缩放，保留字与字的高低关系
@@ -560,7 +535,7 @@ function buildAscii(){
         const room=q-p;if(room<wd.length){if(len>=wd.length)break;k++;continue}
         const s=p+(room-wd.length>>1)*(p==X&&room<wd.length*2+2);wd.forEach((g,i)=>{const e=at.get(Y*W+s+i);e.g=g.g;e.x=PAD+(e.X+.5)*CW+g.ox*e.z;e.y=PAD+e.Y*CH+hid.T.base+g.g.cy*e.z});k++;p=s+wd.length+1+(rnd()*3|0);tries=-1;if(p>=q)break}
       X=q}}
-  for(const l of act)if(S.cust[l.id]?.order){let i=0;const seq=glyphs(l.id).seq.map(g=>l.T.by.get(g.c)).filter(Boolean);if(seq.length)for(const e of cells)if(e.l.id==l.id){const q=seq[i++%seq.length];e.g=q.g;e.x=PAD+(e.X+l.T.w/2)*CW+q.ox*e.z;e.y=PAD+e.Y*CH+l.T.base+q.g.cy*e.z}}
+  for(const l of act)if(inOrder(l.id)){let i=0;const seq=glyphs(l.id).seq.map(g=>l.T.by.get(g.c)).filter(Boolean);if(seq.length)for(const e of cells)if(e.l.id==l.id){const q=seq[i++%seq.length];e.g=q.g;e.x=PAD+(e.X+l.T.w/2)*CW+q.ox*e.z;e.y=PAD+e.Y*CH+l.T.base+q.g.cy*e.z}}
   kinds=new Set(cells.map(e=>e.l.id+e.g.c)).size;
 }
 let cells=[],doc={w:1,h:1},real={},kinds=0;
@@ -574,7 +549,7 @@ function build(){
   if(palKey!=baseN+'|'+D.pn){makePal();palUI()}
   relabel();const whole0=src,whole=D.ptone&&flatC?flatC:src,k=1000/Math.max(src.width,src.height),dw=src.width*k,dh=src.height*k,all=[],keep=cur;if(tool&&layers.length){dirty=true;doc={w:dw+PAD*2,h:dh+PAD*2};done();return}dirty=false;let r0={};layers=[];let kn=0;
   for(let i=-1;i<D.regions.length;i++){if(i>=0&&!D.regions[i].own)continue;cur=i;
-    const cfg=i<0?{...D,regions:0,mem:0}:{...D.regions[i].cfg,mem:0},key=JSON.stringify([srcN,i,cfg,D.bg,D.seed,D.cust,i<0?D.regions.map((g,j)=>g.own?[j,sums[j+1]]:0).filter(Boolean):sums[i+1],D.ptone]);let y=lcache.get(key);
+    const cfg=i<0?{...D,regions:0,mem:0}:{...D.regions[i].cfg,mem:0},key=JSON.stringify([srcN,i,cfg,D.bg,D.seed,i<0?D.regions.map((g,j)=>g.own?[j,sums[j+1]]:0).filter(Boolean):sums[i+1],D.ptone]);let y=lcache.get(key);
     if(!y){src=owned()?cutout(i):whole;cells=[];real={};kinds=0;buildOne();
       const fx=dw/(doc.w-PAD*2),fy=dh/(doc.h-PAD*2);if(!doc.tile)for(const e of cells)if(!e.sq){e.x=PAD+(e.x-PAD)*fx;e.y=PAD+(e.y-PAD)*fy;e.s*=fx;if(e.z)e.z*=fx}
       y={cells,real,kinds};if(lcache.size>40)lcache.delete(lcache.keys().next().value);lcache.set(key,y);src=whole0}
@@ -621,7 +596,7 @@ function buildOne(){
     for(let i=n-1;i>0;i--){const j=rnd()*(i+1)|0,t=bag[i];bag[i]=bag[j];bag[j]=t}
     const top=Math.max(...act.map(l=>l.g.list[Math.floor((l.g.list.length-1)*.92)].d)),fo=S.follow/100,seq=act.map(()=>0),used=new Set();
     list.forEach((e,i)=>{const a=act[bag[i]],G=a.g.list,want=Math.max(.02,e.t*top);let g;
-      if(S.cust[a.id]?.order)g=a.g.seq[seq[bag[i]]++%a.g.seq.length];
+      if(inOrder(a.id))g=a.g.seq[seq[bag[i]]++%a.g.seq.length];
       else{let lo=0,hi=G.length;while(lo<hi){const m=lo+hi>>1;G[m].d<want?lo=m+1:hi=m}
         const K=Math.max(Math.min(5,G.length),Math.round(G.length*lerp(1,.1,fo)));g=G[clamp(lo-(K>>1),0,G.length-K)+(rnd()*K|0)]}
       e.g=g;e.m=lerp(1,clamp(Math.sqrt(want/g.d),.3,1.12),fo);
@@ -696,7 +671,7 @@ async function makeSVG(){flush();
   if(SQ.has(S.art)){const m=new Map();for(const e of cells)m.set(e.c,(m.get(e.c)||'')+`M${n2(e.x-e.s/2)} ${n2(e.y-e.h/2)}h${n2(e.s)}v${n2(e.h)}h-${n2(e.s)}z`);for(const[c,d]of m)o.push(`<path fill="${c}" shape-rendering="crispEdges" d="${d}"/>`);continue}
   if(S.under&&S.art=='fill'){const m=new Map();for(const e of cells){const s=n2(e.s+.3);m.set(e.u,(m.get(e.u)||'')+`M${n2(e.x-e.s/2)} ${n2(e.y-e.s/2)}h${s}v${s}h-${s}z`)}
     o.push(`<g opacity="${S.under/100}">`);for(const[c,d]of m)o.push(`<path fill="${c}" d="${d}"/>`);o.push('</g>')}
-  if(!native)o.push(`<style>${[['Zihui',ZF],['ZihuiSym',ZS]].filter(([n])=>cells.some(e=>LIB[e.g.id]?LIB[e.g.id][3].startsWith(n+','):n=='ZihuiSym')).map(([n,b])=>`@font-face{font-family:${n};src:url(data:font/ttf;base64,${b})}`).join('')}</style>`);
+  if(!native){const used=new Set(cells.flatMap(e=>fam(e.g.id).split(',')));o.push(`<style>${[['Zihui',ZF],['ZihuiSym',ZS],...fonts.map(f=>[f.id,f.data])].filter(([n])=>used.has(n)).map(([n,b])=>`@font-face{font-family:${n};src:url(data:font/ttf;base64,${b})}`).join('')}</style>`)}
   const defs=new Map();
   if(native){                                                       // 让系统字体引擎给出每个字的真实轮廓
     const by={};for(const e of cells)(by[e.g.id]||=new Set).add(e.g.c);
@@ -742,29 +717,14 @@ async function out(kind){
 let hist=[JSON.stringify(D)],hi=0;
 const commit=()=>{fan();const j=JSON.stringify(D);if(j==hist[hi])return;hist.length=hi+1;hist.push(j);if(hist.length>200)hist.shift();hi=hist.length-1;try{localStorage.zihui=j}catch{}hb()};
 const hb=()=>{$('undo').disabled=hi<1;$('redo').disabled=hi>=hist.length-1};
-const go=d=>{if(!hist[hi+d])return;hi+=d;D=JSON.parse(hist[hi]);if(cur>=D.regions.length)cur=-1;sel=new Set(cur<0?[]:[cur]);sig='';outline=null;shape='';try{localStorage.zihui=hist[hi]}catch{}ui();rebuild();hb()};
+const go=d=>{if(!hist[hi+d])return;hi+=d;D=JSON.parse(hist[hi]);if(cur>=D.regions.length)cur=-1;sel=new Set(cur<0?[]:[cur]);sig='';outline=null;try{localStorage.zihui=hist[hi]}catch{}ui();rebuild();hb()};
 const rebuild=()=>{fan();if(bt)return;bt=requestAnimationFrame(()=>{bt=0;const w=doc.w,h=doc.h;build();if(doc.w!=w||doc.h!=h){if(fitted)fit();else{const r=w/doc.w;view.k*=r;drawSoon()}}})};
 const change=()=>{ui();rebuild();commit()};
 
-/* 整数百分比，总和恒为 100 */
-function spread(ls,total,w){const s=w.reduce((a,b)=>a+b,0),q=w.map(v=>s?total*v/s:total/ls.length),f=q.map(Math.floor);let r=total-f.reduce((a,b)=>a+b,0);
-  q.map((v,i)=>[v-f[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(r-->0)f[i]++});ls.forEach((l,i)=>l.pct=f[i])}
-let base=null;
-function setPct(id,v,from){
-  const l=S.libs.find(x=>x.id==id),oth=S.libs.filter(x=>x!=l&&!x.lock),room=100-S.libs.filter(x=>x!=l&&x.lock).reduce((a,x)=>a+x.pct,0);
-  v=Math.round(clamp(v||0,0,room));if(!oth.length)v=room;l.pct=v;spread(oth,room-v,oth.map(x=>(from?.[x.id]??x.pct)));
-}
-const norm=()=>{const fr=S.libs.filter(l=>!l.lock),lk=S.libs.filter(l=>l.lock).reduce((a,l)=>a+l.pct,0);if(fr.length)spread(fr,Math.max(0,100-lk),fr.map(l=>l.pct));else if(S.libs.length)S.libs[0].lock=false,norm()};
-const colour=()=>PAL.find(c=>!S.libs.some(l=>l.col==c))||PAL[S.libs.length%PAL.length];
-function addLib(id){const n=S.libs.length;S.libs.push({id,pct:0,col:colour()});setPct(id,n?Math.round(100/(n+1)):100)}
-const use=m=>{S.libs=[];for(const id in m)S.libs.push({id,pct:m[id],col:colour()})};
-
-const IC={lock:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>',x:'<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2L2 12"/></svg>'};
-let shape='';
 /* 新区域沿用现在的样子：软件只负责切块，长什么样由人来定 */
 function newCfg(){const c={};for(const k in DEF)if(!GLOB.has(k))c[k]=copy(D[k]);c.mem={};return c}
 function extent(i){relabel();const w=src.width,h=src.height;let x0=w,x1=-1,y0=h,y1=-1;for(let j=0;j<labels.length;j+=3)if(labels[j]==i){const x=j%w,y=j/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}return x1<x0?1:Math.max(x1-x0,y1-y0,1)/Math.max(w,h)}
-function setArt(v){if(S.art==v)return;S.mem={...S.mem};S.mem[S.art]=copy(Object.fromEntries(Object.keys(STY[S.art]).map(k=>[k,S[k]])));S.art=v;const m=S.mem[v],nv=copy({...STY[v],...m});if(cur>=0){delete nv.ink;if(!m)nv.cols=Math.round(clamp(nv.cols/Math.sqrt(extent(cur)),nv.cols,Math.max(nv.cols,200)))}Object.assign(S,nv);S.libs=S.libs.filter(l=>LIB[l.id]||S.cust[l.id])}
+function setArt(v){if(S.art==v)return;S.mem={...S.mem};S.mem[S.art]=copy(Object.fromEntries(Object.keys(STY[S.art]).map(k=>[k,S[k]])));S.art=v;const m=S.mem[v],nv=copy({...STY[v],...m});if(cur>=0){delete nv.ink;if(!m)nv.cols=Math.round(clamp(nv.cols/Math.sqrt(extent(cur)),nv.cols,Math.max(nv.cols,200)))}Object.assign(S,nv);S.libs=libsFor(v,S.zt)}
 
 /* 多选：在一块上做的改动，同步给一起选中的其他块 */
 let sel=new Set(),snap0=null,sig='';
@@ -789,8 +749,8 @@ function splitSel(){                                                // 按颜色
 /* 我的样式：调好的样子存下来，换张图还能用 */
 let mine=[];try{mine=JSON.parse(localStorage.zihuiMine||'[]')}catch{}
 const mineSave=()=>{try{localStorage.zihuiMine=JSON.stringify(mine)}catch{}};
-function mineAdd(){const c={};for(const k in DEF)if(!GLOB.has(k)&&k!='mem')c[k]=copy(S[k]);const cust={};for(const l of c.libs)if(S.cust[l.id])cust[l.id]=copy(S.cust[l.id]);mine.push({n:Math.max(0,...mine.map(m=>m.n))+1,c,cust});mineSave();ui();toast('存好了，换张图也能用')}
-function mineUse(m){D.cust={...D.cust,...copy(m.cust)};Object.assign(S,copy(m.c));change()}
+function mineAdd(){const c={};for(const k in DEF)if(!GLOB.has(k)&&k!='mem')c[k]=copy(S[k]);mine.push({n:Math.max(0,...mine.map(m=>m.n))+1,c});mineSave();ui();toast('存好了，换张图也能用')}
+function mineUse(m){const c=copy(m.c),z=c.zt??Object.values(m.cust||{}).map(q=>q.text).join('');delete c.serif;Object.assign(S,c,{zt:z,libs:libsFor(c.art,z)});change()}
 function addPart(p,op=O.op){
   if(op!='new'&&cur<0){if(op=='-')return toast('先点一下上面的某个区域，再从里面减');op='new'}
   if(op=='new'){if(D.regions.length>=40)return toast('最多 40 个区域');D.regions.push({parts:[{...p,op:'+'}],grow:0,n:nextN(),cfg:newCfg()});const i=D.regions.length-1;cur=i}
@@ -879,22 +839,11 @@ function thumbs(){const k=[srcN,cur,...sel,labKey.length,cur<0?'':S.ink,cur<0?''
   const z=Math.min(1,300/Math.max(q.width,q.height)),sm=document.createElement('canvas');sm.width=Math.max(8,q.width*z);sm.height=Math.max(8,q.height*z);const y=sm.getContext('2d',{willReadFrequently:true});y.imageSmoothingQuality='high';y.drawImage(q,0,0,sm.width,sm.height);
   let i=0;const step=()=>{if(thKey!=k||i>=ARTS.length)return;try{thumb(ARTS[i][1],sm)}catch(e){console.warn(e)}i++;thT=setTimeout(step,12)};step()},160)}
 function thumb(art,sm){const c=document.querySelector(`canvas[data-th=${art}]`),keep=[D,cur,src,cells,real,kinds,doc];if(!c)return;c.width=c.height=184;const x=c.getContext('2d');
-  try{const g=cur<0?null:D.regions[cur].cfg;D={...D,...(g||{}),...copy(STY[art]),art,regions:[],cust:keep[0].cust,cols:TC[art]};if(g){D.ink=g.ink;D.bg=keep[0].bg}D.libs=D.libs.filter(l=>LIB[l.id]);cur=-1;src=sm;cells=[];real={};kinds=0;buildOne();
+  try{const g=cur<0?null:D.regions[cur].cfg;D={...D,...(g||{}),...copy(STY[art]),art,regions:[],cols:TC[art]};if(g){D.ink=g.ink;D.bg=keep[0].bg}D.libs=libsFor(art,D.zt);cur=-1;src=sm;cells=[];real={};kinds=0;buildOne();
     x.fillStyle=D.bg=='none'?'#fff':D.bg;x.fillRect(0,0,184,184);const k=176/Math.max(doc.w,doc.h);paintLayer(x,k,(184-doc.w*k)/2,(184-doc.h*k)/2,()=>true,cells)}
   finally{[D,cur,src,cells,real,kinds,doc]=keep}}
 function ui(){
-  S.libs.forEach(l=>l.col||=colour());
-  $('bar').innerHTML=S.libs.map(l=>`<i style="width:${l.pct}%;background:${l.col};font-family:${esc(fam(l.id))}">${l.pct>6?esc(face(l.id)):''}</i>`).join('');
-  regUI();const sh=cur+S.libs.map(l=>l.id).join();
-  if(sh!=shape){shape=sh;
-    $('libs').innerHTML=S.libs.map(({id})=>`<div class="lib" data-id="${id}"><span class="g"></span><span class="n"><span>${name(id)}</span><small></small></span><input type="number" min="0" max="100" aria-label="${name(id)}百分比"><button class="ic lk" title="锁定这个比例" aria-label="锁定${name(id)}的比例">${IC.lock}</button><button class="ic rm" title="移除" aria-label="移除${name(id)}">${IC.x}</button><input type="range" min="0" max="100" aria-label="${name(id)}比例">${S.cust[id]?`<div class="t"><textarea aria-label="自己的文字" placeholder="输入名字、歌词、诗句……"></textarea><label class="ck"><input type="checkbox" class="od">按原文顺序排（能读出来）</label></div>`:''}</div>`).join('');
-    $('add').innerHTML='<button data-a="+">＋ 自己的文字</button>'+Object.keys(LIB).filter(i=>!S.libs.some(l=>l.id==i)).map(i=>`<button data-a="${i}"><b>${LIB[i][1]}</b>${LIB[i][0]}</button>`).join('');
-  }
-  for(const r of $('libs').children){const id=r.dataset.id,l=S.libs.find(x=>x.id==id),[num]=r.querySelectorAll('input[type=number]'),rg=r.querySelector('input[type=range]');
-    const g=r.querySelector('.g');g.style.background=l.col;g.style.fontFamily=fam(id);g.textContent=face(id);
-    if(document.activeElement!=num)num.value=l.pct;rg.value=l.pct;rg.disabled=num.disabled=!!l.lock;r.querySelector('.lk').setAttribute('aria-pressed',!!l.lock);
-    const n=glyphs(id).list.length;r.querySelector('small').textContent=n?n.toLocaleString()+' 种字':S.cust[id]?'还没有字':'这台电脑没有字体';
-    const t=r.querySelector('textarea');if(t){if(document.activeElement!=t)t.value=S.cust[id].text;r.querySelector('.od').checked=S.cust[id].order}}
+  regUI();
   for(const f of sync)f();
   $('cut').checked=S.cut;
 }
@@ -906,7 +855,7 @@ function seg(p,label,opts,get,set,when){const e=document.createElement('div');e.
 function pick(p,label,key,when){const e=document.createElement('div');e.className='r';e.innerHTML=`<label for="p_${key}">${label}</label><input type="color" id="p_${key}">`;$(p).append(e);const i=e.querySelector('input');i.oninput=()=>{tapBg=true;S[key]=i.value;tapBg=false;rebuild()};i.onchange=()=>{ui();commit()};sync.push(()=>{if(S[key]!='none')i.value=S[key]});dep(e,when)}
 const pc=v=>v+'%',til=()=>S.art=='tile',squ=()=>SQ.has(S.art),dit=()=>S.art=='dither'||S.art=='flow',flo=()=>S.art=='flow',asc=()=>S.art!='fill'&&!til()&&!squ(),fil=()=>S.art=='fill';
 seg('c0','风格',ARTS,()=>S.art,setArt);document.querySelectorAll('#c0 .r:first-child button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',`<canvas data-th="${ARTS[i][1]}" aria-hidden="true"></canvas>`));
-let lastArt='';sync.push(()=>{if(S.art!=lastArt){lastArt=S.art;$('secL').open=['fill','ascii'].includes(S.art)}});
+let lastArt='';sync.push(()=>{if(S.art!=lastArt){lastArt=S.art;$('secL').open=true}});
 sync.push(()=>$('mine').innerHTML='<button data-m="+">＋ 存下现在的样子</button>'+mine.map((m,i)=>`<span><button data-m="${i}">我的 ${m.n}</button><button data-x="${i}" aria-label="删除我的 ${m.n}">×</button></span>`).join(''));
 slider('c0','white','留白',0,95,1,pc,asc);
 slider('c0','white','稀疏',0,95,1,pc,til);
@@ -917,7 +866,7 @@ slider('c0','line','清晰度',0,150,1,pc,dit);
 seg('c0','网点',[['规则','bayer'],['柔和','atk'],['细密','fs']],()=>S.dith,v=>S.dith=v,()=>S.art=='dither');
 slider('c0','soft','顺滑',0,100,1,pc,flo);
 seg('c0','走向',[['竖',"v"],['横',"h"]],()=>S.dir,v=>S.dir=v,flo);
-sync.push(()=>{$('secL').style.display=squ()||til()&&(S.tile||'').trim()?'none':'';$('secC').style.display=S.art=='solid'||S.art=='none'?'none':'';$('c1').style.display=S.art=='solid'||S.art=='none'?'none':''});
+sync.push(()=>{$('secL').style.display=fil()||til()||S.art=='ascii'?'':'none';$('ztb').style.display=til()&&(S.tile||'').trim()?'none':'';$('secC').style.display=S.art=='solid'||S.art=='none'?'none':'';$('c1').style.display=S.art=='solid'||S.art=='none'?'none':''});
 slider('c0','line','轮廓线',0,150,1,pc,asc);
 slider('c0','dark','暗部浓度',0,130,1,pc,asc);
 slider('c0','mess','杂乱度',0,100,1,pc,()=>!['dots','fill','letters','tile','dither','flow','solid','none'].includes(S.art));
@@ -936,37 +885,32 @@ slider('c3','size','字号',50,180,1,pc,()=>fil()||til());
 slider('c3','follow','明暗表现',0,100,1,pc,()=>fil()||til());
 slider('c3','contrast','对比度',40,250,1,pc);
 slider('c3','rot','随机旋转',0,180,1,v=>'±'+v+'°',()=>!squ());
-seg('c3','粗细',[['细',300],['常规',400],['粗',700]],()=>S.weight,v=>S.weight=v,()=>!squ());
-seg('c3','字体',[['黑体',false],['宋体',true]],()=>S.serif,v=>S.serif=v,()=>!squ());
+seg('c3','粗细',[['细',300],['常规',400],['粗',700]],()=>S.weight,v=>S.weight=v,()=>!squ()&&!((S.libs[0]?.id=='me'||til())&&ownFont()));
 seg('c3','明暗反转',[['关',false],['开',true]],()=>S.invert,v=>S.invert=v);
-{const e=document.createElement('div');e.className='wd';e.innerHTML='<label for="tile">用哪些字（留空就按下面的字库配比）</label><input id="tile" type="text" placeholder="例如 花 或 ／"><div class="chips"></div>';$('c0').append(e);const i=e.querySelector('input'),c=e.querySelector('.chips');c.innerHTML=[...'●■◆★▲/\\─│┼＋×○□♥花字8'].map(q=>`<button>${q}</button>`).join('');i.oninput=()=>{S.tile=i.value;rebuild()};i.onchange=()=>commit();c.onclick=q=>{if(q.target.tagName=='BUTTON'){S.tile=q.target.textContent;change()}};sync.push(()=>{if(document.activeElement!=i)i.value=S.tile||''});dep(e,til)}
+{const e=document.createElement('div');e.className='wd';e.innerHTML='<label for="tile">重复哪个字（留空就用下面放的字）</label><input id="tile" type="text" placeholder="例如 花 或 ／"><div class="chips"></div>';$('c0').append(e);const i=e.querySelector('input'),c=e.querySelector('.chips');c.innerHTML=[...'●■◆★▲/\\─│┼＋×○□♥花字8'].map(q=>`<button>${q}</button>`).join('');i.oninput=()=>{S.tile=i.value;rebuild()};i.onchange=()=>commit();c.onclick=q=>{if(q.target.tagName=='BUTTON'){S.tile=q.target.textContent;change()}};sync.push(()=>{if(document.activeElement!=i)i.value=S.tile||''});dep(e,til)}
 const osl=(key,label,min,max,on,fmt=v=>v)=>{const e=document.createElement('div');e.className='r';e.innerHTML=`<label for="o_${key}">${label}</label><input type="range" id="o_${key}" min="${min}" max="${max}"><output></output>`;$('opt').append(e);const i=e.querySelector('input'),f=()=>{i.value=O[key];e.querySelector('output').textContent=fmt(O[key])};
   i.oninput=()=>{O[key]=+i.value;f();prev=null;if(tool=='wand'&&cur>=0){const p=D.regions[cur].parts.at(-1);if(p?.t=='wand'){p.tol=O.tol;p.gap=O.gap;rebuild()}}drawSoon()};i.onchange=()=>commit();sync.push(f);dep(e,()=>on.includes(tool))};
 osl('level','选多大',1,5,['smart'],v=>['','最小','小','自动','大','最大'][v]);osl('size','笔刷大小',6,160,['brush']);osl('snap','贴边力度',0,30,['lasso','brush'],v=>v||'不贴边');osl('tol','颜色范围',1,90,['wand']);osl('gap','堵缺口',-1,60,['wand'],v=>v<0?'自动':v||'不堵');
 {const e=document.createElement('div');e.className='r';e.innerHTML='<label for="grow">边缘收放</label><input type="range" id="grow" min="-15" max="15"><output></output>';$('c4').append(e);const i=e.querySelector('input'),o=e.querySelector('output'),f=()=>{const v=cur>=0?D.regions[cur].grow||0:0;i.value=v;o.textContent=v>0?'+'+v:v};i.oninput=()=>{D.regions[cur].grow=+i.value;f();rebuild()};i.onchange=()=>commit();sync.push(f);dep(e,()=>cur>=0)}
-$('pre').innerHTML=Object.keys(PRE).map(k=>`<button>${k}</button>`).join('');
-$('pre').onclick=e=>{if(e.target.tagName=='BUTTON'){use(PRE[e.target.textContent]);change()}};
-$('add').onclick=e=>{const b=e.target.closest('button');if(!b)return;let id=b.dataset.a;if(id=='+'){let n=1;while(S.cust['u'+n])n++;id='u'+n;S.cust[id]={text:'',order:true}}addLib(id);change();$('libs').lastElementChild.querySelector('textarea')?.focus()};
-const lid=e=>e.target.closest('.lib')?.dataset.id;
-$('libs').addEventListener('pointerdown',()=>{base=Object.fromEntries(S.libs.map(l=>[l.id,l.pct]))});
-$('libs').addEventListener('input',e=>{const id=lid(e),t=e.target;if(t.type=='range'||t.type=='number'){setPct(id,+t.value,t.type=='range'?base:null);ui();rebuild()}else if(t.tagName=='TEXTAREA'){S.cust[id].text=t.value;ui();rebuild()}});
-$('libs').addEventListener('change',e=>{const id=lid(e),t=e.target;if(t.className=='od'){S.cust[id].order=t.checked;change()}else{if(t.type=='number')t.value=S.libs.find(l=>l.id==id).pct;base=null;commit()}});
-$('libs').addEventListener('click',e=>{const b=e.target.closest('.ic'),id=lid(e);if(!b)return;const i=S.libs.findIndex(l=>l.id==id);
-  if(b.classList.contains('lk'))S.libs[i].lock=!S.libs[i].lock;else{if(S.libs.length<2)return toast('至少留一个字库');S.libs.splice(i,1);delete S.cust[id];norm()}change()});
-$('even').onclick=()=>{const f=S.libs.filter(l=>!l.lock);if(!f.length)return toast('比例都锁住了');f.forEach(l=>l.pct=1);norm();change()};
-$('rnd').onclick=()=>{const f=S.libs.filter(l=>!l.lock);if(f.length<2)return toast('至少要有两个没锁的字库');f.forEach(l=>l.pct=Math.round(-Math.log(Math.random()+1e-6)*1000)+60);norm();change()};
+$('zt').oninput=()=>{S.zt=$('zt').value;S.libs=libsFor(S.art,S.zt);ztn();rebuild()};$('zt').onchange=()=>{ui();commit()};
+$('od').onchange=()=>{S.od=$('od').checked;change()};
+const ztn=()=>{const n=segs(S.zt||'').length;$('ztn').textContent=n?n+' 个字':'还没放字，先用字母顶着'};
+sync.push(()=>{if(document.activeElement!=$('zt'))$('zt').value=S.zt||'';$('od').checked=S.od;ztn();
+  $('fonts').innerHTML=[['song','宋体'],['hei','黑体']].map(([k,n])=>`<button data-f="${k}" aria-pressed="${S.font==k||k=='song'&&S.font!='hei'&&!ownFont()}">${n}</button>`).join('')+fonts.map(f=>`<span><button data-f="${f.id}" aria-pressed="${S.font==f.id}" style="font-family:${f.id}">${esc(f.name)}</button><button data-x="${f.id}" aria-label="删除字体 ${esc(f.name)}">×</button></span>`).join('')+'<button data-f="+">＋ 加字体</button>'});
+$('fonts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset.x;if(x){fonts=fonts.filter(f=>f.id!=x);FD('readwrite',s=>s.delete(x)).catch(()=>{});gcache.clear();tiles.clear();lcache.clear();ui();rebuild()}else if(b.dataset.f=='+')$('ff').click();else{S.font=b.dataset.f;change()}};
+$('ztf').onclick=()=>$('tf').click();for(const k of['tf','ff'])$(k).onchange=async()=>{const a=[...$(k).files];$(k).value='';for(const f of a)await take(f)};
 $('seed').onclick=()=>{S.seed=Math.random()*1e6|0;change()};
-$('reset').onclick=()=>{{const g=D.regions,c=D.cust;if(cur<0){D=copy(DEF);D.regions=g;D.cust=c}else return backSel()}change()};
+$('reset').onclick=()=>{{const g=D.regions;if(cur<0){D=copy(DEF);D.regions=g}else return backSel()}change()};
 $('cut').onchange=()=>{S.cut=$('cut').checked;if(!owned()){D.regions=[];cur=-1}change();if(O.auto)setTimeout(quietAuto,80)};
 $('whole').onclick=()=>pickRegion(-1);
 $('sw').onclick=e=>{const c=e.target.dataset.c;if(c){S.mode='mono';S.ink=c;change()}};
 $('undo').onclick=()=>go(-1);$('redo').onclick=()=>go(1);
 $('svg').onclick=()=>out('svg');$('png').onclick=()=>out('png');
-const take=async(f,nm)=>{try{await loadBlob(f,nm||f.name)}catch(e){toast(e.message||'打不开这张图',5000)}};
+const take=async(f,nm)=>{try{const n=nm||f.name||'';if(/\.(ttf|otf|ttc|woff2?)$/i.test(n)){if(['fill','tile','ascii'].includes(S.art)||cur<0)await addFont(f);return}if(/\.(txt|md)$/i.test(n))return await addText(f);await loadBlob(f,n)}catch(e){toast(e.message||'打不开这张图',5000)}};
 $('open').onclick=()=>$('file').click();$('file').onchange=()=>{const f=$('file').files[0];if(f)take(f);$('file').value=''};
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('over')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('over')});
-addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');const f=e.dataTransfer.files[0];if(f)take(f);else toast('请拖图片文件进来')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('over');const a=[...e.dataTransfer.files];if(!a.length)toast('可以拖图片、字体或文字文件进来');(async()=>{for(const f of a)await take(f)})()});
 addEventListener('paste',e=>{if(/TEXTAREA|INPUT/.test(e.target.tagName))return;const f=[...e.clipboardData.files][0],t=e.clipboardData.getData('text');if(f)take(f,f.name||'粘贴');else if(/<svg[\s>]/i.test(t))take(new Blob([t],{type:'image/svg+xml'}),'粘贴.svg')});
 addEventListener('keydown',e=>{if(tool&&(e.key=='Escape'||e.key=='Enter'))setTool('');else if(e.key=='Escape'&&cur>=0)pickRegion(-1);else if((e.key=='Backspace'||e.key=='Delete')&&cur>=0&&!tool&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();setArt('none');change()}const m=e.metaKey||e.ctrlKey,t=/TEXTAREA/.test(e.target.tagName)||/number|text/.test(e.target.type);if(m&&!t&&e.key.toLowerCase()=='z'){e.preventDefault();go(e.shiftKey?1:-1)}if(native&&!isWin)return;if(m&&e.key=='o'){e.preventDefault();$('open').click()}if(m&&e.key=='s'){e.preventDefault();out('svg')}if(m&&e.key=='e'){e.preventDefault();out('png')}});
 $('fit').onclick=fit;$('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);
@@ -1043,10 +987,10 @@ async function gallery(b,nm){                                         // 一张�
   Object.assign(S,copy(STY.flow),{art:'flow'});build();shot(1);Object.assign(S,{contrast:65,white:50,soft:6});build();shot(2);
   Object.assign(S,copy(STY.dots),{art:'dots'});build();await autoSeg();lcache.clear();build();shot(3);
   return{log:JSON.stringify({f:nm,nr:D.regions.length}),png:o.toDataURL('image/jpeg',.88).split(',')[1]}}
-window.zihui={own:()=>D.regions.map(g=>!!g.own),cfgs:()=>D.regions.map(g=>JSON.stringify({...g.cfg,mem:0})),sel:()=>[...sel].sort((a,b)=>a-b),center:i=>{relabel();const w=src.width,h=src.height,m=new Uint8Array(w*h);for(let j=0;j<m.length;j++)m[j]=labels[j]==i?0:1;const z=dist(m,w,h,1);let b=0;for(let j=0;j<z.length;j++)if(z[j]>z[b])b=j;const q=cv.getBoundingClientRect(),k=view.k*(doc.w-2*PAD)/w;return[q.x+view.x+PAD*view.k+(b%w+.5)*k,q.y+view.y+PAD*view.k+((b/w|0)+.5)*k]},split:splitSel,check,gallery,load:async(b64,nm)=>(await ready,loadBlob(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:/svg$/i.test(nm)?'image/svg+xml':''}),nm)).catch(e=>toast(e.message,5000)),
-  open:()=>$('open').click(),out,makeSVG,makeText,demo:k=>demo(k),style:v=>{S.art=v;Object.assign(S,copy(STY[v]));ui();build();fit()},png64:async L=>b64(await makePNG(L)),auto:autoSeg,smart:(x,y,op='new',x2)=>smartAt(x2?[[x*src.width,y*src.height],[x2[0]*src.width,x2[1]*src.height]]:[[x*src.width,y*src.height]],op),O,tool:v=>setTool(v),dump:()=>{relabel();let s='';for(const l of labels)s+=l==NONE?'\0':String.fromCharCode(l+1);return btoa(s)},area:()=>{relabel();const a=D.regions.map(()=>0);for(const l of labels)if(l!=NONE)a[l]++;return a.map(v=>v/labels.length)},label:(x,y)=>{relabel();const l=labels[(y*src.height|0)*src.width+(x*src.width|0)];return l==NONE?-1:l},pick:i=>{pickRegion(i)},set:o=>{Object.assign(S,o);ui();build();fit()},use:m=>{use(m);ui();build()},info:()=>({n:cells.length,kinds,real,doc,S:cur<0?D:{...D,...D.regions[cur].cfg},cur,nr:D.regions.length,hover:!!prev,pal:pal.map(e=>[palHex(e),+(e.p||0).toFixed(4)]),sam:sam.n==baseN,layers:layers.map(l=>l.cells.length),libs:Object.fromEntries(Object.keys(LIB).map(i=>[i,glyphs(i).list.length]))})};
+window.zihui={addFont:async(b,n)=>{await addFont(new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],n));return S.font},fonts:()=>fonts.map(f=>f.name),zf:()=>ZF,say:s=>{S.zt=s;S.libs=libsFor(S.art,s);ui();build()},own:()=>D.regions.map(g=>!!g.own),cfgs:()=>D.regions.map(g=>JSON.stringify({...g.cfg,mem:0})),sel:()=>[...sel].sort((a,b)=>a-b),center:i=>{relabel();const w=src.width,h=src.height,m=new Uint8Array(w*h);for(let j=0;j<m.length;j++)m[j]=labels[j]==i?0:1;const z=dist(m,w,h,1);let b=0;for(let j=0;j<z.length;j++)if(z[j]>z[b])b=j;const q=cv.getBoundingClientRect(),k=view.k*(doc.w-2*PAD)/w;return[q.x+view.x+PAD*view.k+(b%w+.5)*k,q.y+view.y+PAD*view.k+((b/w|0)+.5)*k]},split:splitSel,check,gallery,load:async(b64,nm)=>(await ready,loadBlob(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:/svg$/i.test(nm)?'image/svg+xml':''}),nm)).catch(e=>toast(e.message,5000)),
+  open:()=>$('open').click(),out,makeSVG,makeText,demo:k=>demo(k),style:v=>{S.art=v;Object.assign(S,copy(STY[v]),{libs:libsFor(v,S.zt)});ui();build();fit()},png64:async L=>b64(await makePNG(L)),auto:autoSeg,smart:(x,y,op='new',x2)=>smartAt(x2?[[x*src.width,y*src.height],[x2[0]*src.width,x2[1]*src.height]]:[[x*src.width,y*src.height]],op),O,tool:v=>setTool(v),dump:()=>{relabel();let s='';for(const l of labels)s+=l==NONE?'\0':String.fromCharCode(l+1);return btoa(s)},area:()=>{relabel();const a=D.regions.map(()=>0);for(const l of labels)if(l!=NONE)a[l]++;return a.map(v=>v/labels.length)},label:(x,y)=>{relabel();const l=labels[(y*src.height|0)*src.width+(x*src.width|0)];return l==NONE?-1:l},pick:i=>{pickRegion(i)},set:o=>{Object.assign(S,o);ui();build();fit()},info:()=>({n:cells.length,kinds,real,doc,S:cur<0?D:{...D,...D.regions[cur].cfg},cur,nr:D.regions.length,hover:!!prev,pal:pal.map(e=>[palHex(e),+(e.p||0).toFixed(4)]),sam:sam.n==baseN,layers:layers.map(l=>l.cells.length),libs:Object.fromEntries(Object.keys(LIB).map(i=>[i,glyphs(i).list.length]))})};
 if(isWin){$('undo').title='Ctrl+Z';$('redo').title='Ctrl+Shift+Z';$('open').title='Ctrl+O';$('svg').title='Ctrl+S';$('png').title='Ctrl+E'}
 if(native)setTimeout(()=>native.postMessage({op:'sam_warm'}).catch(()=>{}),1500);
-ready.catch(()=>{}).then(()=>{ui();hb();if(!img)demo('少女')});
+ready.catch(()=>{}).then(()=>Promise.race([FD('readonly',s=>s.getAll()).then(async a=>{for(const f of a)await useFont(f).catch(()=>{})}),new Promise(r=>setTimeout(r,4000))]).catch(()=>{})).then(()=>{ui();hb();if(!img)demo('少女')});
 }
 </script></body></html>

@@ -38,3 +38,6 @@
 - `Vision.cs`：SAM 2.1 small（ONNX）+ IS-Net 去背景；`Glyphs.cs`：WPF 字体引擎取字的轮廓。模型不进仓库，`models.ps1` 下载并核对指纹。
 - 编译和测试在 GitHub Actions 的 Windows 机器上跑（.github/workflows/windows.yml）；推 `v*` 标签会自动发布安装包和免安装版（先改 zihui.csproj 里的 Version）。`realtest.ps1` 用真鼠标从安装走到卸载，截图在 windows-test 分支。`half.py` 把模型权重存成半精度，体积减半。
 - Mac 上做编译检查：`dotnet build windows/zihui.csproj`（需要 .NET 10）。
+
+## 字和字体
+字由人来放：`S.zt` 是放进去的文字，`S.od` 是否按原文顺序，字体是 `S.font`（`song`、`hei` 或自己加的 `ZihuiF…`）。自己加的字体存在 IndexedDB，启动时注册给网页和外壳（`op:'font'`）。软件里不内置语言字库和词库，这是用户定的，不要加回来。
