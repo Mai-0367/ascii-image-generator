@@ -12,6 +12,7 @@ def I0(pg):                                                       # 默认流程
     a,b=[E("i=>zihui.center(i)",i) for i in (3,4)]; pg.mouse.move(*a); pg.mouse.down(); [pg.mouse.move(a[0]+(b[0]-a[0])*k/12,a[1]+(b[1]-a[1])*k/12) for k in range(1,13)]; pg.mouse.up(); W(); ok("划过去多选",{3,4}<=set(E("zihui.sel()")),E("zihui.sel()"))
     C(1); W(); pg.click("#bub [data-k=back]"); W(); ok("还原",not any(O())); pg.click("#undo"); W(); ok("撤销还原",O()[1]); C(2); W(); pg.click("#bub [data-k=none]"); W(); ok("抹掉",'"art":"none"' in K()[2] and pg.is_visible("#bub [data-k=back]"))
     W(1500); H=E("[...document.querySelectorAll('#c0 canvas')].map(c=>{let h=0;for(const v of c.getContext('2d').getImageData(0,0,184,184).data)h=Math.imul(h,31)+v|0;return h})"); ok("画法小图各不相同",len(H)==11 and len(set(H))==11,len(set(H))); pg.screenshot(path=out+"new.png")
+    pg.keyboard.press("Escape"); E("zihui.style('fill')"); W(400); C(1); W(); pg.fill("#zt","LOVE"); W(500); s=E("zihui.boxes()"); ok("交界处不叠字",s[0]<.06,s); pg.screenshot(path=out+"seam.png")
     E("zihui.O.auto=false;zihui.demo('少女')"); W(400); pg.keyboard.press("Escape")
 with sync_playwright() as p:
     b=p.chromium.launch(channel="chrome"); pg=b.new_page(viewport={"width":1360,"height":860}); pg.set_default_timeout(6000); errs=[]
@@ -26,7 +27,7 @@ with sync_playwright() as p:
             if s=="digits": ok(" 只有数字",set(tx)<=set("0123456789 \n"))
             if s=="letters": ok(" 黑底白字",r["S"]["bg"]=="#000000")
             if s=="dots": ok(" 纯盲文点",all(0x2800<=ord(c)<0x2900 or c=="\n" for c in tx))
-        pg.evaluate("zihui.demo('蝴蝶')"); pg.wait_for_timeout(250); pg.evaluate("zihui.style('letters')"); tx=pg.evaluate("zihui.makeText()"); ok("字母藏词","LOVE" in tx and "PRECIOUS" in tx)
+        pg.evaluate("zihui.demo('蝴蝶')"); pg.wait_for_timeout(250); pg.evaluate("zihui.style('letters')"); ok("字母默认没有预设的词",pg.input_value("#words")==""); pg.fill("#words","LOVE PRECIOUS"); pg.wait_for_timeout(300); tx=pg.evaluate("zihui.makeText()"); ok("字母藏词","LOVE" in tx and "PRECIOUS" in tx)
         # 分区
         pg.evaluate("zihui.style('dots')"); pg.evaluate("zihui.demo('花')"); pg.wait_for_timeout(300); pg.click("#auto"); pg.wait_for_timeout(500); r=I(); ok("自动分区",8<=r["nr"]<=13,r["nr"]); pg.wait_for_timeout(3000); pg.screenshot(path=out+"flower.png")
         r0=I(); ok("花的色卡",6<=len(r0["pal"])<=12,r0["pal"])
@@ -72,7 +73,7 @@ with sync_playwright() as p:
         F=lambda n:base64.b64encode(open(n,"rb").read()).decode(); SF="/System/Library/Fonts/Supplemental/"; W=lambda n=300:pg.wait_for_timeout(n); import re,xml.dom.minidom
         pg.evaluate("zihui.style('fill')"); TX=lambda:"".join(re.findall(r">([^<\\s])</text>",pg.evaluate("zihui.makeSVG()")))
         x0=set(TX()); ok("没放字时先用字母",x0<=set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") and len(x0)>20)
-        pg.fill("#zt","床前明月光 疑是地上霜"); W(); ok("只出现放进去的字",set(TX())==set("床前明月光疑是地上霜"),set(TX())); ok("按原文顺序",TX().startswith("床前明月光疑是地上霜床") or "床前明月光疑是地上霜床" in TX())
+        pg.fill("#zt","床前明月光 疑是地上霜"); W(); ok("只出现放进去的字(不排序)",set(TX())==set("床前明月光疑是地上霜")); pg.check("#od"); W(); ok("排顺序时字一样大",I()["S"]["levels"]==0); ok("只出现放进去的字",set(TX())==set("床前明月光疑是地上霜"),set(TX())); ok("按原文顺序",TX().startswith("床前明月光疑是地上霜床") or "床前明月光疑是地上霜床" in TX())
         pg.uncheck("#od"); W(); ok("不按顺序也只用这些字",set(TX())<=set("床前明月光疑是地上霜")); pg.check("#od"); W()
         pg.click("#undo"); W(); ok("撤销",not pg.is_checked("#od")); pg.click("#redo"); W(); ok("重做",pg.is_checked("#od"))
         for enc in ("utf-8","gb18030"): pg.set_input_files("#tf",{"name":"歌词.txt","mimeType":"text/plain","buffer":("晚安月亮"+enc[0]).encode(enc)}); W(); ok("传文字文件 "+enc,set(TX())==set("晚安月亮"+enc[0]),set(TX()))
@@ -80,6 +81,15 @@ with sync_playwright() as p:
         pg.set_input_files("#ff",SF+"Zapfino.ttf"); W(); ok("同一个字体不重复",len(pg.evaluate("zihui.fonts()"))==1); pg.set_input_files("#ff",{"name":"坏.ttf","mimeType":"","buffer":b"not a font at all"}); W(); ok("坏字体会提示","用不了" in pg.inner_text("#toast"),pg.inner_text("#toast"))
         pg.fill("#zt","Moon"); pg.locator("#zt").blur(); W(500); pg.locator("#secL").scroll_into_view_if_needed(); pg.screenshot(path=out+"custom.png")
         pg.evaluate("zihui.style('ascii')"); W(); ok("字符画也用自己的字",set(pg.evaluate("zihui.makeText()"))<=set("Mon \n"),set(pg.evaluate("zihui.makeText()"))); pg.evaluate("zihui.style('fill')"); W()
+        # 审查里发现过的问题，防止再坏
+        pg.fill("#zt","妈我爱你"); pg.locator("#fonts [data-f=hei]").click(); W(); ok("打完字第一下点击就有用",I()["S"]["font"]=="hei",I()["S"]["font"])
+        pg.locator('#fonts [data-f^=ZihuiF]').click(); W(); ok("字体缺字会说","没有「妈我爱你」" in pg.inner_text("#toast"),pg.inner_text("#toast"))
+        pg.fill("#zt","All we have"); pg.check("#od"); W(400); sv=pg.evaluate("zihui.makeSVG()"); ok("英文词之间有空",TX().startswith("Allwehave")); 
+        pg.uncheck("#od"); pg.evaluate("zihui.set({mode:'color',bg:'#ffffff',cols:80,size:100})"); L2=lambda s:pg.evaluate("([d,n])=>zihui.load(d,n)",[base64.b64encode(s.encode()).decode(),"白.svg"]); pg.uncheck("#cut"); L2('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#fff"/><circle cx="200" cy="200" r="100" fill="#a22"/></svg>'); W(600); n=I()["n"]; ok("白底不铺灰字",n<6400*.45,n); pg.check("#cut"); W()
+        n0=I()["n"]; pg.locator("#s_size").fill("200"); W(400); ok("字号放大，格子跟着变大",I()["n"]<n0*.45,(n0,I()["n"])); pg.locator("#s_size").fill("100"); W()
+        pg.fill("#zt","Moon"); pg.locator("#zt").blur(); W(); v=pg.evaluate("zihui.info().doc.w"); L2('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="200"><rect width="900" height="200" fill="#246"/></svg>'); W(600); ok("换图后能撤销",not pg.is_disabled("#undo")); pg.click("#undo"); W(600); ok("撤销回到上一张图",abs(pg.evaluate("zihui.info().doc.w")-v)<1); pg.click("#redo"); W(600); ok("重做又到新图",pg.evaluate("zihui.info().doc.w/zihui.info().doc.h")>3)
+        pg.evaluate("zihui.style('dots')"); W(); pg.fill("#zt","Mo"); W(400); ok("点阵下打字会换成拼字",I()["S"]["art"]=="fill"); pg.fill("#zt","Moon"); pg.locator("#zt").blur(); W()
+        pg.set_input_files("#tf",{"name":"记事本.txt","mimeType":"text/plain","buffer":"\ufeffMoon".encode("utf-16-le")}); W(400); ok("UTF-16 文字文件",pg.input_value("#zt")=="Moon",pg.input_value("#zt"))
         pg.reload(); pg.wait_for_function("window.zihui&&zihui.info().n>0",timeout=8000); ok("重开后字体和字都在",pg.evaluate("zihui.fonts()")==["Zapfino"] and pg.input_value("#zt")=="Moon" and "ZihuiF" in pg.evaluate("zihui.info().S.font")); OP()
         pg.click("#fonts [data-x]"); W(); ok("删掉字体不崩",pg.evaluate("zihui.fonts()")==[] and I()["n"]>50 and not errs,errs); pg.fill("#zt",""); W(); ok("清空文字不崩",I()["n"]>50 and not errs)
         s=pg.locator("#s_cols"); n0=I()["n"]; s.fill("250"); pg.wait_for_timeout(250); ok("精细度变大字更多",I()["n"]>n0*2,(n0,I()["n"]))

@@ -18,6 +18,12 @@ static class Glyphs {
 
   // 用户自己下载的字体：每个放一个单独的临时文件夹，避免互相认错
   static readonly string own = Path.Combine(Path.GetTempPath(), "zihui-fonts-" + Environment.ProcessId);
+  // 清掉以前没关干净时留下的临时字体
+  static Glyphs() {
+    foreach (var d in Directory.GetDirectories(Path.GetTempPath(), "zihui-fonts-*")) try {
+      if (int.TryParse(d[(d.LastIndexOf('-') + 1)..], out var n) && n != Environment.ProcessId) { try { using var x = System.Diagnostics.Process.GetProcessById(n); if (x.ProcessName.Contains("ASCII")) continue; } catch (ArgumentException) { } Directory.Delete(d, true); }
+    } catch { }
+  }
   public static void Add(string id, byte[] data) {
     if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^ZihuiF[0-9a-f]+$")) throw new ArgumentException("字体编号不对");
     var d = Path.Combine(own, id); Directory.CreateDirectory(d); var f = Path.Combine(d, data[0] == 'O' ? "font.otf" : "font.ttf"); if (!File.Exists(f)) File.WriteAllBytes(f, data);
