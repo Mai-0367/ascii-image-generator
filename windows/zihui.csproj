@@ -16,6 +16,9 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
+    <Version>1.1.0</Version>
+    <Product>ASCII图片生成</Product>
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
@@ -24,6 +27,6 @@
   <ItemGroup>
     <Content Include="../ASCII图片生成.html" Link="page/index.html" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Zihui.ttf;../ZihuiSym.ttf" LinkBase="page" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="models/*.onnx;models/*_data" LinkBase="models" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="models/*.onnx" LinkBase="models" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

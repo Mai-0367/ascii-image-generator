@@ -24,36 +24,42 @@ static class Img {
 }
 
 sealed class Sam(string dir) {
-  InferenceSession? enc, dec; readonly Dictionary<string, DenseTensor<float>> feat = []; readonly object gate = new();
-  public void Warm() { lock (gate) { enc ??= new(Path.Combine(dir, "vision_encoder.onnx")); dec ??= new(Path.Combine(dir, "prompt_encoder_mask_decoder.onnx")); } }
+  InferenceSession? enc, dec; string[] inputs = []; IDisposableReadOnlyCollection<OrtValue>? feat; readonly object gate = new(); static readonly RunOptions go = new();
+  public double LookMs, AskMs; public int Asks;
+  public void Warm() { lock (gate) {
+    if (dec != null) return;
+    enc = new(Path.Combine(dir, "vision_encoder.onnx")); dec = new(Path.Combine(dir, "prompt_encoder_mask_decoder.onnx"));
+    inputs = [.. enc.OutputNames, "input_points", "input_labels", "input_boxes"];
+  } }
   public void Look(byte[] img) {
     lock (gate) {
-      Warm(); feat.Clear(); var (p, _, _) = Img.Square(img, 1024);
-      using var r = enc!.Run([NamedOnnxValue.CreateFromTensor("pixel_values", Img.Tensor(p, 1024, 255, [.485f, .456f, .406f], [.229f, .224f, .225f]))]);
-      foreach (var o in r) feat[o.Name] = o.AsTensor<float>().ToDenseTensor();
+      Warm(); var t = System.Diagnostics.Stopwatch.StartNew(); feat?.Dispose(); feat = null; var (p, _, _) = Img.Square(img, 1024);
+      using var x = OrtValue.CreateTensorValueFromMemory(Img.Tensor(p, 1024, 255, [.485f, .456f, .406f], [.229f, .224f, .225f]).Buffer.ToArray(), [1, 3, 1024, 1024]);
+      feat = enc!.Run(go, ["pixel_values"], [x], enc.OutputNames); LookMs = t.ElapsedMilliseconds; AskMs = Asks = 0;
     }
   }
   public object Ask(double[][] pts) {
     lock (gate) {
-      if (feat.Count == 0) throw new Exception("还没看图");
-      var n = pts.Length; var P = new DenseTensor<float>([1, 1, n, 2]); var L = new DenseTensor<long>([1, 1, n]);
-      for (int i = 0; i < n; i++) { P[0, 0, i, 0] = (float)pts[i][0] * 1024; P[0, 0, i, 1] = (float)pts[i][1] * 1024; L[0, 0, i] = (long)pts[i][2]; }
-      var inp = feat.Select(k => NamedOnnxValue.CreateFromTensor(k.Key, k.Value)).ToList();
-      inp.Add(NamedOnnxValue.CreateFromTensor("input_points", P)); inp.Add(NamedOnnxValue.CreateFromTensor("input_labels", L));
-      inp.Add(NamedOnnxValue.CreateFromTensor("input_boxes", new DenseTensor<float>([1, 0, 4])));
-      using var r = dec!.Run(inp);
-      var s = r.First(o => o.Name == "iou_scores").AsEnumerable<float>().Select(v => (double)v).ToArray();
-      var m = r.First(o => o.Name == "pred_masks").AsEnumerable<float>().Select(v => { var x = Math.Clamp(v * 8, -127, 127); return (byte)(x > 0 && x < 1 ? (sbyte)1 : (sbyte)x); }).ToArray();
-      return new { s, m = Convert.ToBase64String(m) };
+      if (feat == null) throw new Exception("还没看图");
+      var t = System.Diagnostics.Stopwatch.StartNew(); var n = pts.Length;
+      using var P = OrtValue.CreateTensorValueFromMemory(pts.SelectMany(q => new[] { (float)q[0] * 1024, (float)q[1] * 1024 }).ToArray(), [1, 1, n, 2]);
+      using var L = OrtValue.CreateTensorValueFromMemory(pts.Select(q => (long)q[2]).ToArray(), [1, 1, n]);
+      using var B = OrtValue.CreateTensorValueFromMemory(Array.Empty<float>(), [1, 0, 4]);
+      using var r = dec!.Run(go, inputs, [.. feat, P, L, B], ["iou_scores", "pred_masks"]);
+      var s = r[0].GetTensorDataAsSpan<float>().ToArray().Select(v => (double)v).ToArray(); var a = r[1].GetTensorDataAsSpan<float>(); var m = new byte[a.Length];
+      for (int i = 0; i < m.Length; i++) { var x = Math.Clamp(a[i] * 8, -127, 127); m[i] = (byte)(x > 0 && x < 1 ? (sbyte)1 : (sbyte)x); }
+      AskMs += t.Elapsed.TotalMilliseconds; Asks++; return new { s, m = Convert.ToBase64String(m) };
     }
   }
 }
 
 sealed class Cutout(string dir) {
   InferenceSession? net; const int N = 1024;
+  readonly object gate = new();
+  public void Warm() { lock (gate) net ??= new(Path.Combine(dir, "isnet-general-use.onnx")); }
   public string Run(byte[] img) {
-    net ??= new(Path.Combine(dir, "isnet-general-use.onnx")); var (p, w, h) = Img.Square(img, N); float top = 1; for (int i = 0; i < p.Length; i++) if (i % 4 < 3 && p[i] > top) top = p[i];
-    using var r = net.Run([NamedOnnxValue.CreateFromTensor(net.InputMetadata.Keys.First(), Img.Tensor(p, N, top, [.5f, .5f, .5f], [1, 1, 1]))]);
+    Warm(); var (p, w, h) = Img.Square(img, N); float top = 1; for (int i = 0; i < p.Length; i++) if (i % 4 < 3 && p[i] > top) top = p[i];
+    using var r = net!.Run([NamedOnnxValue.CreateFromTensor(net!.InputMetadata.Keys.First(), Img.Tensor(p, N, top, [.5f, .5f, .5f], [1, 1, 1]))]);
     var a = r.First().AsEnumerable<float>().Take(N * N).ToArray(); float lo = a.Min(), hi = a.Max(); if (hi < .5) return "";   // 没把握就当没有主体
     var g = a.Select(v => (byte)(Math.Clamp(((v - lo) / (hi - lo) - .5f) * 2.5f + .5f, 0, 1) * 255)).ToArray(); if (g.Count(v => v > 127) < N * N * .01) return "";
     BitmapSource b = BitmapSource.Create(N, N, 96, 96, PixelFormats.Gray8, null, g, N); b = new FormatConvertedBitmap(new TransformedBitmap(b, new ScaleTransform((double)w / N, (double)h / N)), PixelFormats.Gray8, null, 0);

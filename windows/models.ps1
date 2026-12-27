@@ -1,6 +1,6 @@
-# 下载识别模型到 windows/models（约 360MB），并核对指纹
+# 下载识别模型（约 360MB）并核对指纹，再压成一半大小放进 windows/models（需要 Python）
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-$d = Join-Path $PSScriptRoot 'models'; New-Item -ItemType Directory -Force $d | Out-Null
+$d = Join-Path $PSScriptRoot 'models-src'; New-Item -ItemType Directory -Force $d | Out-Null
 $h = 'https://huggingface.co/onnx-community/sam2.1-hiera-small-ONNX/resolve/e0218acf80c8609ba2c7e53ef9666927653193fa/onnx'
 $files = [ordered]@{
   'vision_encoder.onnx' = @("$h/vision_encoder.onnx", 'aacf1f7137bb6fffcf6bf166abcfabe28f57a76059254f3fb611c4a64a208119')
@@ -14,4 +14,9 @@ foreach ($f in $files.Keys) {
   if (-not (Test-Path $p) -or (Get-FileHash $p).Hash -ne $sum) { Invoke-WebRequest $url -OutFile $p }
   if ((Get-FileHash $p).Hash -ne $sum) { throw "$f 指纹不对" }
   "$f ok"
+}
+$o = Join-Path $PSScriptRoot 'models'; New-Item -ItemType Directory -Force $o | Out-Null
+python -m pip install -q onnx==1.20.0 numpy; if ($LASTEXITCODE) { throw 'pip 失败' }
+foreach ($f in 'vision_encoder', 'prompt_encoder_mask_decoder', 'isnet-general-use') {
+  python (Join-Path $PSScriptRoot 'half.py') "$d/$f.onnx" "$o/$f.onnx"; if ($LASTEXITCODE) { throw "$f 压缩失败" }
 }

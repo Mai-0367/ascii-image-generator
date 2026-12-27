@@ -12,7 +12,7 @@
 
 | 系统 | 方法 |
 |---|---|
-| Windows 10/11（64 位） | 在 Releases 下载 zip，**全部解压**后双击 `ASCII图片生成.exe` |
+| Windows 10/11（64 位） | 在 [Releases](https://github.com/Mai-0367/ascii-image-generator/releases) 下载 `ASCII-Image-Generator-Setup.exe`，双击安装 |
 | Mac（Apple 芯片，macOS 14 以上） | 见下面「自己编译」 |
 | 任何电脑 | 下载 `ASCII图片生成.html`，用浏览器打开。功能基本一样，自动分块没有 App 版准 |
 
@@ -20,7 +20,7 @@ Windows 第一次打开可能提示「Windows 已保护你的电脑」，因为�
 
 ## 自己编译
 
-- Windows：装 .NET 10 SDK，运行 `windows/models.ps1` 下载模型，再运行 `dotnet publish windows/zihui.csproj -c Release -o out`
+- Windows：装 .NET 10 SDK，装 Python，运行 `windows/models.ps1` 准备模型，再运行 `dotnet publish windows/zihui.csproj -c Release -o out`
 - Mac：从 [apple/coreml-sam2.1-small](https://huggingface.co/apple/coreml-sam2.1-small) 下载三个 mlpackage 放进 `sam/`，运行 `./build.sh`
 
 代码结构见 [NOTES.md](NOTES.md)。

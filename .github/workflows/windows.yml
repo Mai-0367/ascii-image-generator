@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 10.0.x }
       - uses: actions/cache@v4
-        with: { path: windows/models, key: "models-${{ hashFiles('windows/models.ps1') }}" }
+        with: { path: windows/models-src, key: "models-${{ hashFiles('windows/models.ps1', 'windows/half.py') }}" }
       - name: 下载模型
         run: ./windows/models.ps1
         shell: pwsh
@@ -29,33 +29,36 @@ jobs:
           Get-Content t1/log.txt -ErrorAction SilentlyContinue; Get-Content t1/result.json -ErrorAction SilentlyContinue
           Get-ChildItem t1 | Format-Table Name, Length
           if (-not (Test-Path t1/result.json)) { exit 1 }
-      - name: 像用户一样打开，截桌面
+      - name: 做安装包
         shell: pwsh
         run: |
-          $exe = (Get-ChildItem out/ASCII-Image-Generator/*.exe | Where-Object Name -like 'ASCII*')[0].FullName
-          $p = Start-Process $exe -ArgumentList "$pwd/a.png" -PassThru; Start-Sleep 35; $p.Refresh()
-          if ($p.HasExited) { throw '程序自己退出了' }; "窗口：$($p.MainWindowTitle)"
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object Drawing.Bitmap $b.Width, $b.Height
-          [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save("$pwd/t1/desktop.png"); $p.Kill()
+          $isl = 'windows/ChineseSimplified.isl'
+          Invoke-WebRequest https://raw.githubusercontent.com/jrsoftware/issrc/is-6_4_3/Files/Languages/Unofficial/ChineseSimplified.isl -OutFile $isl
+          if ((Get-FileHash $isl).Hash -ne 'dceca9fea16ea057a64012ac8744a1eca7dc6ce3187d0c8991accbb539f2d4a0') { throw '语言文件指纹不对' }
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile windows/webview2.exe
+          $s = Get-AuthenticodeSignature windows/webview2.exe; if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notlike '*O=Microsoft Corporation*') { throw 'WebView2 签名不对' }
+          $v = ([xml](Get-Content windows/zihui.csproj)).Project.PropertyGroup.Version
+          & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" /Q "/DVer=$v" windows/setup.iss; if ($LASTEXITCODE) { exit 1 }
+          Get-Item *.exe | Format-Table Name, Length
+      - name: 像真人一样装一遍、用一遍
+        shell: pwsh
+        run: ./windows/realtest.ps1 2>&1 | Tee-Object t1/real.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: test-result, path: t1 }
       - name: 测试结果存到 windows-test 分支
-        if: github.ref == 'refs/heads/main'
+        if: always() && github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
           $url = "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; Set-Location t1
           git init -q -b windows-test; git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add -A; git commit -q -m "Windows 测试结果 ${{ github.sha }}"; git push -q -f $url windows-test
-      - name: 打包
-        run: Compress-Archive out/ASCII-Image-Generator ASCII-Image-Generator-Windows-x64.zip
+      - name: 免安装版
+        if: startsWith(github.ref, 'refs/tags/')
+        run: Compress-Archive out/ASCII-Image-Generator ASCII-Image-Generator-Portable.zip
         shell: pwsh
-      - uses: actions/upload-artifact@v4
-        if: "!startsWith(github.ref, 'refs/tags/')"
-        with: { name: windows-app, path: out/ASCII-Image-Generator, retention-days: 7 }
       - name: 发布
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create $env:GITHUB_REF_NAME ASCII-Image-Generator-Windows-x64.zip --title "ASCII图片生成 $env:GITHUB_REF_NAME" --notes "Windows 10/11 64 位：下载 zip，全部解压后双击 ASCII图片生成.exe。"
+        run: gh release create $env:GITHUB_REF_NAME ASCII-Image-Generator-Setup.exe ASCII-Image-Generator-Portable.zip --title "ASCII图片生成 $env:GITHUB_REF_NAME" --notes-file windows/release.md

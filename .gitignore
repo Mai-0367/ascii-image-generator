@@ -4,3 +4,6 @@ sam/
 windows/models/
 windows/bin/
 windows/obj/
+windows/models-src/
+windows/webview2.exe
+windows/ChineseSimplified.isl
