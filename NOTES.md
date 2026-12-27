@@ -36,5 +36,5 @@
 ## Windows 版（windows/）
 - C# + WebView2，和 Mac 版用同一个网页；`Bridge` 脚本模拟 `webkit.messageHandlers.zihui`，接口与 main.swift 相同。
 - `Vision.cs`：SAM 2.1 small（ONNX）+ IS-Net 去背景；`Glyphs.cs`：WPF 字体引擎取字的轮廓。模型不进仓库，`models.ps1` 下载并核对指纹。
-- 编译和测试在 GitHub Actions 的 Windows 机器上跑（.github/workflows/windows.yml）；推 `v*` 标签会自动发布 zip。
+- 编译和测试在 GitHub Actions 的 Windows 机器上跑（.github/workflows/windows.yml）；推 `v*` 标签会自动发布安装包和免安装版（先改 zihui.csproj 里的 Version）。`realtest.ps1` 用真鼠标从安装走到卸载，截图在 windows-test 分支。`half.py` 把模型权重存成半精度，体积减半。
 - Mac 上做编译检查：`dotnet build windows/zihui.csproj`（需要 .NET 10）。
