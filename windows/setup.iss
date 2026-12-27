@@ -44,8 +44,9 @@ Root: HKCU; Subkey: "Software\Classes\Applications\{#Name}.exe\SupportedTypes"; 
 Filename: "{tmp}\webview2.exe"; Parameters: "/silent /install"; StatusMsg: "正在安装微软网页组件…"; Check: NeedWeb
 Filename: "{app}\{#Name}.exe"; Description: "现在打开"; Flags: nowait postinstall skipifsilent
 [Code]
+const K = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
 function NeedWeb: Boolean;
-var v: String; const K = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+var v: String;
 begin
   Result := not ((RegQueryStringValue(HKLM32, 'SOFTWARE\' + K, 'pv', v) or RegQueryStringValue(HKCU, 'Software\' + K, 'pv', v)) and (v <> '') and (v <> '0.0.0.0'));
 end;

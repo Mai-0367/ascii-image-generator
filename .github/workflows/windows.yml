@@ -38,7 +38,7 @@ jobs:
           Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile windows/webview2.exe
           $s = Get-AuthenticodeSignature windows/webview2.exe; if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notlike '*O=Microsoft Corporation*') { throw 'WebView2 签名不对' }
           $v = ([xml](Get-Content windows/zihui.csproj)).Project.PropertyGroup.Version
-          & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" /Q "/DMyVer=$v" windows/setup.iss; if ($LASTEXITCODE) { exit 1 }
+          & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" /Q "/DMyVer=$v" windows/setup.iss 2>&1 | Tee-Object t1/setup.txt; if ($LASTEXITCODE) { exit 1 }
           Get-Item *.exe | Format-Table Name, Length
       - name: 像真人一样装一遍、用一遍
         shell: pwsh
