@@ -30,13 +30,23 @@
     <Content Include="models/*.onnx" LinkBase="models" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- 剔掉用不到的运行库：界面用的是 WinForms + 网页，WPF 只借它的字体和图片部分 -->
+  <PropertyGroup>
+    <SlimList>msquic;clrgc;clrgcexp;System.Diagnostics.EventLog.Messages;System.Net.HttpListener;System.Net.Quic;System.Net.Mail;System.DirectoryServices;System.Linq.Parallel;System.Transactions.Local;PresentationUI;ReachFramework;System.Printing;System.Windows.Forms.Design;System.Windows.Forms.Design.Editors;System.Windows.Controls.Ribbon;System.Windows.Presentation;UIAutomationClient;UIAutomationClientSideProviders;WindowsFormsIntegration;Microsoft.VisualBasic;Microsoft.VisualBasic.Core;Microsoft.VisualBasic.Forms;Microsoft.DiaSymReader.Native.amd64;mscordaccore;mscordbi;System.Data.Common;System.Private.DataContractSerialization;PresentationFramework;Microsoft.Web.WebView2.Wpf</SlimList>
+  </PropertyGroup>
   <Target Name="Slim" AfterTargets="ResolveRuntimePackAssets">
     <ItemGroup>
-      <_Drop Include="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^(PresentationFramework.*|PresentationUI|ReachFramework|System\.Printing|System\.Windows\.(Forms\.Design.*|Controls\.Ribbon|Presentation)|UIAutomationClient.*|WindowsFormsIntegration|Microsoft\.VisualBasic.*|Microsoft\.DiaSymReader.*|mscordaccore.*|mscordbi|System\.Data\.Common|System\.Private\.DataContractSerialization)$'))" />
-      <RuntimePackAsset Remove="@(_Drop)" />
+      <_Drop Include="$(SlimList)" />
+      <_Pack Include="@(RuntimePackAsset->'%(Filename)')"><Full>%(RuntimePackAsset.Identity)</Full></_Pack>
+      <_Pack Remove="@(_Drop)" />
+      <_Pack Condition="$([System.String]::Copy('%(Identity)').StartsWith('PresentationFramework')) Or $([System.String]::Copy('%(Identity)').StartsWith('mscordaccore'))"><Out>1</Out></_Pack>
+      <_Keep Include="@(_Pack->'%(Full)')" Condition="'%(_Pack.Out)' != '1'" />
+      <_Gone Include="@(RuntimePackAsset)" Exclude="@(_Keep)" />
+      <RuntimePackAsset Remove="@(_Gone)" />
+      <ReferenceCopyLocalPaths Remove="@(_Gone)" />
     </ItemGroup>
+    <Message Importance="high" Text="剔除 @(_Gone->Count()) 个：@(_Gone->'%(Filename)', ' ')" />
   </Target>
   <Target Name="NoLib" AfterTargets="ComputeResolvedFilesToPublishList">
-    <ItemGroup><ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.lib' Or '%(Extension)' == '.pdb' Or '%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
+    <ItemGroup><ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.lib' Or '%(Extension)' == '.pdb' Or '%(Extension)' == '.xml'" /></ItemGroup>
   </Target>
 </Project>
