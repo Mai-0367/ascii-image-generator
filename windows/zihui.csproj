@@ -16,7 +16,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>ASCII图片生成</Product>
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
@@ -29,4 +29,14 @@
     <Content Include="../Zihui.ttf;../ZihuiSym.ttf" LinkBase="page" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="models/*.onnx" LinkBase="models" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- 剔掉用不到的运行库：界面用的是 WinForms + 网页，WPF 只借它的字体和图片部分 -->
+  <Target Name="Slim" AfterTargets="ResolveRuntimePackAssets">
+    <ItemGroup>
+      <_Drop Include="@(RuntimePackAsset)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^(PresentationFramework.*|PresentationUI|ReachFramework|System\.Printing|System\.Windows\.(Forms\.Design.*|Controls\.Ribbon|Presentation)|UIAutomationClient.*|WindowsFormsIntegration|Microsoft\.VisualBasic.*|Microsoft\.DiaSymReader.*|mscordaccore.*|mscordbi|System\.Data\.Common|System\.Private\.DataContractSerialization)$'))" />
+      <RuntimePackAsset Remove="@(_Drop)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="NoLib" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup><ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.lib' Or '%(Extension)' == '.pdb' Or '%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
+  </Target>
 </Project>
